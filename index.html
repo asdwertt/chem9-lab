@@ -1,0 +1,3364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070D19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>九上化学虚拟实验室 · 人教版全实验与方程式</title>
+<style>
+:root {
+  --bg: #070D19;
+  --surface: #0F172A;
+  --surface-2: #162238;
+  --surface-3: #1E2D4A;
+  --ink: #F8FAFC;
+  --ink-2: #94A3B8;
+  --ink-3: #64748B;
+  --border: rgba(148, 163, 184, 0.16);
+  --cyan: #38BDF8;
+  --teal: #2DD4BF;
+  --amber: #FBBF24;
+  --rose: #FB7185;
+  --violet: #A78BFA;
+  --green: #34D399;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 58px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: #030712;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 520px) {
+  body {
+    background: radial-gradient(circle at 25% 15%, #172554 0%, #030712 65%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .app-shell {
+    height: min(95dvh, 900px);
+    border-radius: 30px;
+    border: 5px solid #1E293B;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+  }
+}
+
+/* Compact Header */
+.app-header {
+  padding: calc(var(--safe-top) + 8px) 14px 8px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.brand {
+  display: flex; align-items: center; gap: 9px;
+}
+.brand-ico {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0284C7, #0D9488);
+  display: grid; place-items: center;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+}
+.brand-t { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+.brand-s { font-size: 10.5px; color: var(--ink-2); }
+
+.hdr-right { display: flex; align-items: center; gap: 6px; }
+.badge-pill {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--cyan);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ico-btn {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  display: grid; place-items: center;
+  cursor: pointer; font-size: 14px;
+}
+.ico-btn:active { transform: scale(0.92); }
+
+/* Main Viewport */
+.main-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 12px calc(var(--nav-h) + var(--safe-bottom) + 14px);
+}
+.tab-view { display: none; }
+.tab-view.active { display: block; animation: fadeIn 0.18s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Unit & Experiment Selector Bars */
+.unit-bar {
+  display: flex; gap: 5px;
+  overflow-x: auto; scrollbar-width: none;
+  margin-bottom: 7px;
+}
+.unit-bar::-webkit-scrollbar { display: none; }
+.u-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.u-chip.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.lab-bar {
+  display: flex; gap: 7px;
+  overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+.lab-bar::-webkit-scrollbar { display: none; }
+.lab-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: 11px;
+  padding: 6px 11px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.14s;
+}
+.lab-chip.active {
+  background: linear-gradient(135deg, #0284C7, #0EA5E9);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+}
+.lab-chip .dot-done {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+}
+
+/* Lab Stage (Large, Museum-Quality Canvas) */
+.stage-card {
+  background: #060B14;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  margin-bottom: 10px;
+}
+
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 345px;
+  background: radial-gradient(ellipse at 50% 42%, #13223D 0%, #070E1C 72%, #040812 100%);
+  touch-action: none;
+}
+.stage-wrap canvas {
+  width: 100%; height: 100%; display: block;
+}
+
+.hud-top {
+  position: absolute;
+  top: 8px; left: 8px; right: 8px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none; gap: 6px;
+}
+.hud-pill {
+  background: rgba(7, 13, 25, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #E2E8F0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 11px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stage-eq-bar {
+  background: #0A1324;
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
+  padding: 6px 12px;
+  text-align: center;
+  font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+  font-size: 12px; font-weight: 800;
+  color: #7DD3FC;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Concise 1-Line Live Phenomenon Bar */
+.status-strip {
+  padding: 9px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #E2E8F0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.status-strip.warn {
+  background: rgba(225, 29, 72, 0.22);
+  color: #FECDD3;
+  border-top-color: rgba(251, 113, 133, 0.4);
+}
+.status-strip.good {
+  background: rgba(16, 185, 129, 0.16);
+  color: #A7F3D0;
+  border-top-color: rgba(52, 211, 153, 0.35);
+}
+
+/* Tactile Control Deck */
+.ctrl-deck {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+}
+.ctrl-row {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  margin-bottom: 8px;
+}
+.ctrl-row:last-child { margin-bottom: 0; }
+
+.btn {
+  flex: 1; min-width: 82px;
+  padding: 10px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: transform 0.1s, background 0.15s;
+}
+.btn:active { transform: scale(0.95); }
+.btn.pri { background: linear-gradient(135deg, #0284C7, #0EA5E9); border-color: transparent; color: #fff; }
+.btn.hot { background: linear-gradient(135deg, #E11D48, #F97316); border-color: transparent; color: #fff; }
+.btn.ok  { background: linear-gradient(135deg, #059669, #10B981); border-color: transparent; color: #fff; }
+.btn.amb { background: linear-gradient(135deg, #D97706, #F59E0B); border-color: transparent; color: #fff; }
+.btn.sel { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+.btn:disabled { opacity: 0.38; pointer-events: none; }
+
+.chip-toggle {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 11.5px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.chip-toggle.on-red { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #FDA4AF; }
+.chip-toggle.on-ok  { background: rgba(45, 212, 191, 0.16); border-color: var(--teal); color: var(--teal); }
+
+.slider-wrap {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 11px;
+}
+.slider-top {
+  display: flex; justify-content: space-between;
+  font-size: 11.5px; font-weight: 700; margin-bottom: 5px;
+}
+.slider-wrap input[type="range"] {
+  width: 100%; accent-color: var(--cyan); cursor: pointer;
+}
+
+/* ================= EQUATIONS TAB ================= */
+.seg-switch {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 4px; gap: 4px;
+  margin-bottom: 10px;
+}
+.seg-switch button {
+  border: none; background: transparent; color: var(--ink-2);
+  padding: 8px; border-radius: 9px;
+  font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.seg-switch button.active {
+  background: var(--cyan); color: #070D19;
+}
+
+.eq-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 12px;
+  margin-bottom: 10px;
+}
+.eq-row-flex {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px; padding: 12px 2px; min-height: 76px;
+}
+.eq-term {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px; padding: 5px 8px;
+}
+.coef-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.c-btn {
+  width: 24px; height: 20px; border: none; border-radius: 5px;
+  background: rgba(56, 189, 248, 0.22); color: var(--cyan);
+  font-weight: 900; font-size: 12px; cursor: pointer; padding: 0;
+}
+.c-btn:active { transform: scale(0.88); }
+.c-num {
+  font-size: 16px; font-weight: 900; color: var(--amber);
+  min-width: 18px; text-align: center;
+  font-family: "JetBrains Mono", monospace;
+}
+.chem-sym { font-size: 16px; font-weight: 800; font-family: "JetBrains Mono", monospace; }
+
+.rxn-arr {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 5px; line-height: 1;
+}
+.rxn-top { font-size: 9.5px; color: var(--amber); font-weight: 800; padding: 0 3px; }
+.rxn-bar { width: 100%; min-width: 26px; height: 4px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; margin: 2px 0; }
+.rxn-bot { font-size: 9.5px; color: var(--teal); font-weight: 800; }
+
+.scale-box { display: grid; gap: 7px; margin-top: 8px; }
+.scale-item {
+  background: var(--surface-2); border-radius: 10px; padding: 7px 10px;
+}
+.scale-hd { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
+.scale-track { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; min-height: 14px; }
+.dots.l { justify-content: flex-end; }
+.dot-a { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -2px -2px 3px rgba(0,0,0,0.4); }
+
+/* Equation Flashcard List */
+.eq-list-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.eq-list-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px; font-size: 12px; color: var(--ink-2); font-weight: 700;
+}
+.eq-list-formula {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14.5px; font-weight: 800; color: var(--cyan);
+  overflow-x: auto; white-space: nowrap;
+}
+.eq-mask {
+  display: inline-block; min-width: 16px; text-align: center;
+  background: rgba(251, 191, 36, 0.22); color: var(--amber);
+  border-radius: 4px; padding: 0 3px; margin-right: 1px;
+}
+
+/* Bottom Navigation (ONLY 2 Clean Tabs!) */
+.bottom-nav {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr 1fr;
+  z-index: 30;
+}
+.nav-btn {
+  border: none; background: transparent; color: var(--ink-3);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+  position: relative;
+}
+.nav-btn.active { color: var(--cyan); }
+.nav-btn.active::before {
+  content: ""; position: absolute; top: 0;
+  width: 56px; height: 3px; border-radius: 0 0 4px 4px; background: var(--cyan);
+}
+
+sub, sup { font-size: 72%; line-height: 0; position: relative; }
+sub { bottom: -0.25em; } sup { top: -0.45em; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-ico">⚗️</div>
+      <div>
+        <div class="brand-t">九上化学虚拟实验室</div>
+        <div class="brand-s">人教版全 16 套实验 · 22 个方程式</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="badge-pill" id="progBadge">实验 0/16</div>
+      <button class="ico-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <!-- ==================== TAB 1: EXPERIMENTS ==================== -->
+    <section class="tab-view active" id="view-lab">
+      <div class="unit-bar" id="unitBar"></div>
+      <div class="lab-bar" id="labBar"></div>
+
+      <div class="stage-card">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="labCanvas"></canvas>
+          <div class="hud-top" id="hudTop"></div>
+        </div>
+        <div class="stage-eq-bar" id="hudEq"></div>
+        <div class="status-strip" id="statusStrip">👆 点击下方操作台开始实验</div>
+      </div>
+
+      <div class="ctrl-deck" id="ctrlDeck"></div>
+    </section>
+
+    <!-- ==================== TAB 2: EQUATIONS ==================== -->
+    <section class="tab-view" id="view-eq">
+      <div class="seg-switch">
+        <button class="active" id="eqModeBal" onclick="setEqSub('bal')">⚖️ 天平配平 (22题)</button>
+        <button id="eqModeList" onclick="setEqSub('list')">⚡ 默写速查表</button>
+      </div>
+
+      <div id="eqBalView">
+        <div class="unit-bar" id="eqUnitBar"></div>
+        <div class="lab-bar" id="eqPickBar"></div>
+        <div class="eq-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:12.5px;font-weight:800" id="eqTitle">1. 细铁丝燃烧</span>
+            <span class="badge-pill" id="eqBadge">待配平</span>
+          </div>
+          <div class="eq-row-flex" id="eqRow"></div>
+          <div style="text-align:center;font-size:11.5px;color:var(--ink-2);margin-bottom:6px" id="eqSubMsg">调节 ▲/▼ 使左右原子数相等</div>
+          <div class="scale-box" id="eqScales"></div>
+        </div>
+        <div class="ctrl-deck">
+          <div class="ctrl-row">
+            <button class="btn" onclick="resetEq()">🔄 重置</button>
+            <button class="btn amb" onclick="jumpToEqLab()" id="eqJumpBtn">🧪 做对应实验</button>
+            <button class="btn pri" onclick="nextEq()">下一题 ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="eqListView" style="display:none">
+        <div class="ctrl-row" style="margin-bottom:8px">
+          <button class="btn sel" id="maskToggleBtn" onclick="toggleEqMask()">🙈 隐藏系数自测：关</button>
+        </div>
+        <div class="unit-bar" id="eqListUnitBar"></div>
+        <div id="eqListContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-v="lab" onclick="switchView('lab')">🧪 虚拟实验室</button>
+    <button class="nav-btn" data-v="eq" onclick="switchView('eq')">⚖️ 化学方程式</button>
+  </nav>
+</div>
+
+<script>
+/* =====================================================================
+   CORE: POLYFILL, AUDIO SYNTHESIZER & HIGH-CRAFT LABGFX RENDERING ENGINE
+   ===================================================================== */
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+    let r = Array.isArray(radii) ? radii : [radii||0, radii||0, radii||0, radii||0];
+    if (r.length === 1) r = [r[0], r[0], r[0], r[0]];
+    const [tl, tr, br, bl] = r.map(v => Math.min(Math.max(0, v||0), Math.abs(w)/2, Math.abs(h)/2));
+    this.moveTo(x+tl, y); this.lineTo(x+w-tr, y); this.quadraticCurveTo(x+w, y, x+w, y+tr);
+    this.lineTo(x+w, y+h-br); this.quadraticCurveTo(x+w, y+h, x+w-br, y+h);
+    this.lineTo(x+bl, y+h); this.quadraticCurveTo(x, y+h, x, y+h-bl);
+    this.lineTo(x, y+tl); this.quadraticCurveTo(x, y, x+tl, y); this.closePath();
+    return this;
+  };
+}
+
+let soundOn = true, audioCtx = null;
+const doneLabs = new Set();
+const doneEqs = new Set();
+
+function sfx(kind) {
+  if (!soundOn) return;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  if (kind === 'tap') {
+    o.type = 'sine'; o.frequency.setValueAtTime(580, t); o.frequency.exponentialRampToValueAtTime(840, t+0.04);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.05);
+    o.start(t); o.stop(t+0.055);
+  } else if (kind === 'ok') {
+    o.type = 'triangle'; o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t+0.07); o.frequency.setValueAtTime(784, t+0.14);
+    g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.3);
+    o.start(t); o.stop(t+0.32);
+  } else if (kind === 'boom') {
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(32, t+0.28);
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.3);
+    o.start(t); o.stop(t+0.32);
+  } else if (kind === 'pop') {
+    o.type = 'square'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(65, t+0.11);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.12);
+    o.start(t); o.stop(t+0.13);
+  } else if (kind === 'fire') {
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(310, t+0.12); o.frequency.exponentialRampToValueAtTime(80, t+0.24);
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.26);
+    o.start(t); o.stop(t+0.27);
+  } else if (kind === 'bubble') {
+    o.type = 'sine'; const f = 380 + Math.random()*280;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*1.65, t+0.05);
+    g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.055);
+    o.start(t); o.stop(t+0.06);
+  } else if (kind === 'pour') {
+    o.type = 'sine'; const f = 260 + Math.random()*180;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*1.45, t+0.08);
+    g.gain.setValueAtTime(0.028, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.09);
+    o.start(t); o.stop(t+0.095);
+  }
+}
+
+function rxnArr(top='', bot='') {
+  return `<span class="rxn-arr">${top?`<span class="rxn-top">${top}</span>`:''}<span class="rxn-bar"></span>${bot?`<span class="rxn-bot">${bot}</span>`:''}</span>`;
+}
+
+/* ================= HIGH-CRAFT LABGFX APPARATUS SHADERS ================= */
+const LabGFX = {
+  bench(ctx, W, H) {
+    // Subtle scientific grid background
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 24; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H-38); ctx.stroke(); }
+    for (let y = 24; y < H-38; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // Dark slate laboratory countertop with rim highlight
+    const g = ctx.createLinearGradient(0, H-40, 0, H);
+    g.addColorStop(0, '#24334C'); g.addColorStop(0.18, '#172236'); g.addColorStop(1, '#0B1220');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, H-40, W, 40);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, H-40); ctx.lineTo(W, H-40); ctx.stroke();
+  },
+
+  // Photorealistic Borosilicate Beaker with 3D rim, liquid wave meniscus & specular sheen
+  beaker(ctx, x, y, w, h, liq=0, liqCol='rgba(56,189,248,0.45)', t=0, opts={}) {
+    ctx.save();
+    // Subtle bench shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(x+w/2, y+h+2, w*0.48, 5, 0, 0, Math.PI*2); ctx.fill();
+
+    // Inner back glass tint
+    const bg = ctx.createLinearGradient(x, y, x+w, y);
+    bg.addColorStop(0, 'rgba(226,232,240,0.12)');
+    bg.addColorStop(0.3, 'rgba(255,255,255,0.03)');
+    bg.addColorStop(0.8, 'rgba(255,255,255,0.02)');
+    bg.addColorStop(1, 'rgba(226,232,240,0.14)');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(x, y+3, w, h-3, [2, 2, 10, 10]); ctx.fill();
+
+    // Liquid with animated meniscus wave
+    if (liq > 0.005) {
+      const lh = Math.max(4, (h - 8) * Math.min(1, liq));
+      const ly = y + h - lh - 2;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x+2, y+4, w-4, h-6, [0, 0, 8, 8]); ctx.clip();
+      ctx.fillStyle = liqCol;
+      ctx.beginPath();
+      ctx.moveTo(x+2, y+h);
+      ctx.lineTo(x+2, ly);
+      const amp = opts.boil ? 2.6 : (opts.wave || 0.9);
+      for (let px = 0; px <= w-4; px += 6) {
+        const wy = ly + Math.sin(t*5 + px*0.14) * amp;
+        ctx.lineTo(x+2+px, wy);
+      }
+      ctx.lineTo(x+w-2, y+h);
+      ctx.closePath(); ctx.fill();
+      // Top liquid surface ellipse
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath(); ctx.ellipse(x+w/2, ly, w/2 - 3, 3.2, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Graduation ticks
+    if (!opts.noTicks) {
+      ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const gy = y + h - (h*0.18*i) - 10;
+        ctx.beginPath(); ctx.moveTo(x+w-11, gy); ctx.lineTo(x+w-3, gy); ctx.stroke();
+      }
+    }
+
+    // Specular vertical glass highlight streaks
+    const hl = ctx.createLinearGradient(x+5, y, x+14, y);
+    hl.addColorStop(0, 'rgba(255,255,255,0.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(x+5, y+8, 8, h-18);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(x+w-10, y+10, 4, h-22);
+
+    // Outer glass wall + lip
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x-5, y); ctx.quadraticCurveTo(x, y+2, x, y+7);
+    ctx.lineTo(x, y+h-10); ctx.quadraticCurveTo(x, y+h, x+10, y+h);
+    ctx.lineTo(x+w-10, y+h); ctx.quadraticCurveTo(x+w, y+h, x+w, y+h-10);
+    ctx.lineTo(x+w, y+7); ctx.quadraticCurveTo(x+w, y+2, x+w+4, y);
+    ctx.stroke();
+
+    // Top 3D oval rim
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.45)'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.ellipse(x+w/2, y+2, w/2, 4, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  },
+
+  // Photorealistic Gas Jar (集气瓶) with frosted ground-glass neck & optional cover plate
+  gasJar(ctx, x, y, w, h, liq=0, liqCol='rgba(56,189,248,0.45)', gasTint='', covered=true, inverted=false) {
+    ctx.save();
+    if (inverted) {
+      ctx.translate(x+w/2, y+h/2); ctx.scale(1, -1); ctx.translate(-(x+w/2), -(y+h/2));
+    }
+    const nw = w * 0.62, nx = x + (w - nw)/2, nh = 16;
+    ctx.beginPath();
+    ctx.moveTo(nx, y); ctx.lineTo(nx, y+nh);
+    ctx.quadraticCurveTo(x, y+nh+8, x, y+nh+22);
+    ctx.lineTo(x, y+h-10); ctx.quadraticCurveTo(x, y+h, x+10, y+h);
+    ctx.lineTo(x+w-10, y+h); ctx.quadraticCurveTo(x+w, y+h, x+w, y+h-10);
+    ctx.lineTo(x+w, y+nh+22); ctx.quadraticCurveTo(x+w, y+nh+8, nx+nw, y+nh);
+    ctx.lineTo(nx+nw, y);
+    ctx.closePath();
+
+    // Interior clip for gas & liquid
+    ctx.save(); ctx.clip();
+    if (gasTint) { ctx.fillStyle = gasTint; ctx.fillRect(x, y, w, h); }
+    const g = ctx.createLinearGradient(x, y, x+w, y);
+    g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.5, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(255,255,255,0.13)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    if (liq > 0.005) {
+      const lh = h * Math.min(1, liq);
+      ctx.fillStyle = liqCol;
+      ctx.fillRect(x, y+h-lh, w, lh);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(x, y+h-lh, w, 2);
+    }
+    ctx.restore();
+
+    // Glass wall stroke + specular streak
+    ctx.strokeStyle = 'rgba(226,232,240,0.82)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(x+6, y+nh+24, 6, h-nh-36);
+    // Frosted mouth flange
+    ctx.fillStyle = 'rgba(226,232,240,0.35)';
+    ctx.fillRect(nx-4, y-2, nw+8, 5);
+    if (covered && !inverted) {
+      ctx.fillStyle = 'rgba(203,213,225,0.55)';
+      ctx.fillRect(nx-9, y-6, nw+18, 4);
+    }
+    ctx.restore();
+  },
+
+  // Conical / Erlenmeyer Flask (锥形瓶)
+  flask(ctx, cx, y, w, h, liq=0, liqCol='rgba(56,189,248,0.45)', t=0) {
+    ctx.save();
+    const nw = w * 0.28, nh = h * 0.28;
+    const path = new Path2D();
+    path.moveTo(cx-nw/2, y); path.lineTo(cx-nw/2, y+nh);
+    path.lineTo(cx-w/2, y+h-10); path.quadraticCurveTo(cx-w/2, y+h, cx-w/2+12, y+h);
+    path.lineTo(cx+w/2-12, y+h); path.quadraticCurveTo(cx+w/2, y+h, cx+w/2, y+h-10);
+    path.lineTo(cx+nw/2, y+nh); path.lineTo(cx+nw/2, y);
+    path.closePath();
+
+    ctx.save(); ctx.clip(path);
+    const bg = ctx.createLinearGradient(cx-w/2, y, cx+w/2, y);
+    bg.addColorStop(0, 'rgba(255,255,255,0.14)'); bg.addColorStop(0.5, 'rgba(255,255,255,0.02)'); bg.addColorStop(1, 'rgba(255,255,255,0.14)');
+    ctx.fillStyle = bg; ctx.fillRect(cx-w/2, y, w, h);
+    if (liq > 0.005) {
+      const lh = (h - nh) * Math.min(1, liq);
+      const ly = y + h - lh;
+      ctx.fillStyle = liqCol;
+      ctx.beginPath(); ctx.moveTo(cx-w/2, y+h); ctx.lineTo(cx-w/2, ly);
+      for (let px = -w/2; px <= w/2; px += 8) ctx.lineTo(cx+px, ly + Math.sin(t*6+px*0.2)*1.2);
+      ctx.lineTo(cx+w/2, y+h); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(226,232,240,0.82)'; ctx.lineWidth = 2; ctx.stroke(path);
+    // Rim highlight
+    ctx.strokeStyle = 'rgba(248,250,252,0.7)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx-nw/2-3, y); ctx.lineTo(cx+nw/2+3, y); ctx.stroke();
+    ctx.restore();
+  },
+
+  // Realistic Test Tube (with horizontal gravity-aware liquid even when tilted!)
+  testTube(ctx, cx, cy, r, len, angle=0, liq=0, liqCol='rgba(56,189,248,0.5)', solidCol='') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    const path = new Path2D();
+    path.moveTo(-r, -len/2);
+    path.lineTo(-r, len/2 - r);
+    path.arc(0, len/2 - r, r, Math.PI, 0, true);
+    path.lineTo(r, -len/2);
+
+    ctx.save(); ctx.clip(path);
+    const g = ctx.createLinearGradient(-r, 0, r, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0.18)'); g.addColorStop(0.5, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(255,255,255,0.15)');
+    ctx.fillStyle = g; ctx.fillRect(-r, -len/2, r*2, len);
+    if (solidCol) {
+      ctx.fillStyle = solidCol;
+      ctx.fillRect(-r, len/2 - len*0.28, r*2, len*0.28);
+    }
+    if (liq > 0.005) {
+      // Counter-rotate liquid so meniscus stays HORIZONTAL!
+      ctx.rotate(-angle);
+      const fillH = len * liq;
+      ctx.fillStyle = liqCol;
+      ctx.fillRect(-len, (len/2 - fillH) * Math.cos(angle), len*2, len*2);
+      ctx.rotate(angle);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 2; ctx.stroke(path);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-r+4, -len/2+6); ctx.lineTo(-r+4, len/2-r-2); ctx.stroke();
+    // Flared top rim
+    ctx.strokeStyle = 'rgba(241,245,249,0.8)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-r-2, -len/2); ctx.lineTo(r+2, -len/2); ctx.stroke();
+    ctx.restore();
+  },
+
+  // Metallic Retort Stand (铁架台 + 铁夹)
+  retortStand(ctx, baseX, baseY, rodH, clampY, clampLen) {
+    ctx.save();
+    // Heavy cast iron base
+    const bg = ctx.createLinearGradient(baseX-34, baseY-9, baseX+34, baseY);
+    bg.addColorStop(0, '#475569'); bg.addColorStop(1, '#1E293B');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(baseX-34, baseY-9, 68, 9, 3); ctx.fill();
+    // Brushed steel vertical rod
+    const rg = ctx.createLinearGradient(baseX-3, 0, baseX+3, 0);
+    rg.addColorStop(0, '#64748B'); rg.addColorStop(0.5, '#E2E8F0'); rg.addColorStop(1, '#475569');
+    ctx.fillStyle = rg;
+    ctx.fillRect(baseX-3, baseY-rodH, 6, rodH-9);
+    // Bosshead + horizontal clamp arm
+    if (clampY) {
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.roundRect(baseX-7, clampY-6, 14, 12, 3); ctx.fill();
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(baseX+6, clampY); ctx.lineTo(baseX+clampLen, clampY); ctx.stroke();
+      ctx.fillStyle = '#CBD5E1';
+      ctx.beginPath(); ctx.arc(baseX+clampLen, clampY, 5, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  // Authentic Glass Alcohol Lamp (酒精灯 + 3层拟真火焰 + 可选网罩)
+  alcoholLamp(ctx, cx, baseY, lit=false, t=0, mesh=false, scale=1) {
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale, scale);
+    // Glass bottle reservoir
+    const g = ctx.createLinearGradient(-24, -38, 24, 0);
+    g.addColorStop(0, 'rgba(226,232,240,0.3)'); g.addColorStop(0.5, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(203,213,225,0.28)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-12, -38); ctx.lineTo(12, -38);
+    ctx.quadraticCurveTo(25, -28, 24, -4); ctx.quadraticCurveTo(24, 0, 18, 0);
+    ctx.lineTo(-18, 0); ctx.quadraticCurveTo(-24, 0, -24, -4);
+    ctx.quadraticCurveTo(-25, -28, -12, -38); ctx.closePath();
+    ctx.fill();
+    // Ethanol fuel inside
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
+    ctx.beginPath();
+    ctx.moveTo(-21, -22); ctx.lineTo(21, -22);
+    ctx.lineTo(22, -4); ctx.quadraticCurveTo(22, -1, 17, -1);
+    ctx.lineTo(-17, -1); ctx.quadraticCurveTo(-22, -1, -22, -4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(226,232,240,0.75)'; ctx.lineWidth = 1.8; ctx.stroke();
+    // Ceramic wick collar
+    ctx.fillStyle = '#E2E8F0';
+    ctx.beginPath(); ctx.roundRect(-8, -44, 16, 7, 2); ctx.fill();
+    // Braided cotton wick
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(0, -52); ctx.stroke();
+    if (lit) {
+      LabGFX.flame(ctx, 0, -52, mesh ? 1.25 : 0.95, t, mesh ? '#F59E0B' : '#FB923C', '#FEF08A', '#38BDF8');
+    }
+    if (mesh) {
+      // Metallic cylindrical wind/heat mesh (网罩)
+      ctx.strokeStyle = 'rgba(148,163,184,0.85)'; ctx.lineWidth = 1.3;
+      ctx.fillStyle = 'rgba(251,146,60,0.12)';
+      ctx.fillRect(-13, -84, 26, 36); ctx.strokeRect(-13, -84, 26, 36);
+      for (let my = -80; my < -48; my += 6) { ctx.beginPath(); ctx.moveTo(-13, my); ctx.lineTo(13, my); ctx.stroke(); }
+    }
+    ctx.restore();
+  },
+
+  // 3-Layer Physical Flame with Ambient Glow Halo
+  flame(ctx, x, y, sc=1, t=0, outer='#F97316', mid='#FEF08A', core='#38BDF8') {
+    ctx.save();
+    const fx = Math.sin(t*19 + x*0.2) * 2.4 * sc;
+    const h = (32 + Math.sin(t*25)*3) * sc;
+    const w = 12 * sc;
+    // Ambient radial illumination
+    const halo = ctx.createRadialGradient(x, y-h*0.45, 2, x, y-h*0.45, h*1.55);
+    halo.addColorStop(0, outer + '66'); halo.addColorStop(1, outer + '00');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(x, y-h*0.45, h*1.55, 0, Math.PI*2); ctx.fill();
+
+    // Outer zone
+    ctx.fillStyle = outer;
+    ctx.beginPath(); ctx.moveTo(x, y+3);
+    ctx.bezierCurveTo(x-w*1.2, y-h*0.35, x-w*0.5, y-h*0.75, x+fx, y-h);
+    ctx.bezierCurveTo(x+w*0.5, y-h*0.75, x+w*1.2, y-h*0.35, x, y+3);
+    ctx.fill();
+    // Middle luminous zone
+    ctx.fillStyle = mid;
+    ctx.beginPath(); ctx.moveTo(x, y+1);
+    ctx.bezierCurveTo(x-w*0.7, y-h*0.25, x-w*0.3, y-h*0.55, x+fx*0.5, y-h*0.68);
+    ctx.bezierCurveTo(x+w*0.3, y-h*0.55, x+w*0.7, y-h*0.25, x, y+1);
+    ctx.fill();
+    // Cool blue inner core (焰心)
+    if (core) {
+      ctx.fillStyle = core;
+      ctx.beginPath(); ctx.moveTo(x, y+1);
+      ctx.quadraticCurveTo(x-w*0.32, y-h*0.18, x+fx*0.2, y-h*0.34);
+      ctx.quadraticCurveTo(x+w*0.32, y-h*0.18, x, y+1);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  // Digital Electronic Analytical Balance (电子天平)
+  balance(ctx, cx, baseY, massGrams, w=150) {
+    ctx.save();
+    // Pan
+    ctx.fillStyle = '#CBD5E1';
+    ctx.beginPath(); ctx.roundRect(cx-w*0.44, baseY-44, w*0.88, 6, 3); ctx.fill();
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(cx-12, baseY-38, 24, 6);
+    // Body
+    const bg = ctx.createLinearGradient(cx-w/2, baseY-32, cx+w/2, baseY);
+    bg.addColorStop(0, '#334155'); bg.addColorStop(1, '#1E293B');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(cx-w/2, baseY-32, w, 32, [6,6,3,3]); ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+    // Glowing LCD readout
+    ctx.fillStyle = '#04121E';
+    ctx.beginPath(); ctx.roundRect(cx-46, baseY-25, 92, 19, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(56,189,248,0.4)'; ctx.stroke();
+    ctx.fillStyle = '#34D399';
+    ctx.font = 'bold 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(massGrams.toFixed(2) + ' g', cx, baseY-11);
+    ctx.restore();
+  },
+
+  // Rubber Stopper (橡皮塞, supports rotation for tilted test tubes!)
+  stopper(ctx, cx, y, wTop, wBot, h=14, angle=0) {
+    ctx.save();
+    ctx.translate(cx, y + h/2);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(-wTop/2, -h/2); ctx.lineTo(wTop/2, -h/2);
+    ctx.lineTo(wBot/2, h/2); ctx.lineTo(-wBot/2, h/2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  },
+
+  // Curved glass delivery tube with translucent highlight
+  tube(ctx, pts, liquidColor='') {
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(203,213,225,0.72)'; ctx.lineWidth = 6.5;
+    ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+    ctx.strokeStyle = liquidColor || '#0C1628'; ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  // Real Glass Thermometer
+  thermometer(ctx, x, y, h, temp, minT=0, maxT=100) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(226,232,240,0.22)';
+    ctx.strokeStyle = 'rgba(226,232,240,0.75)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(x-3.5, y, 7, h-8, 3.5); ctx.fill(); ctx.stroke();
+    const frac = Math.max(0.05, Math.min(1, (temp - minT)/(maxT - minT)));
+    const mh = (h - 14) * frac;
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(x-1.6, y + h - 10 - mh, 3.2, mh + 4);
+    ctx.beginPath(); ctx.arc(x, y+h-5, 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+};
+
+/* ================= POURFX: REALISTIC REAGENT POURING & DOSING ENGINE ================= */
+const PourFX = {
+  items: [],
+  clear() { this.items = []; },
+  active() { return this.items.length > 0; },
+  start(cfg) {
+    this.items.push({
+      kind: cfg.kind || 'bottle', // 'bottle' | 'dropper' | 'spoon' | 'spray'
+      toX: cfg.toX, toY: cfg.toY,
+      side: cfg.side || 1, // 1 = approach from right, -1 = approach from left
+      label: cfg.label || 'HCl',
+      color: cfg.color || 'rgba(186, 230, 253, 0.78)',
+      dur: cfg.dur || 1.65,
+      delay: cfg.delay || 0,
+      t: 0,
+      impacted: false,
+      onImpact: cfg.onImpact || null,
+      onProgress: cfg.onProgress || null,
+      onDone: cfg.onDone || null,
+      splashes: [],
+      sfxTick: 0
+    });
+  },
+  updateAndDraw(ctx, dt) {
+    for (let idx = this.items.length - 1; idx >= 0; idx--) {
+      const it = this.items[idx];
+      if (it.delay > 0) { it.delay -= dt; continue; }
+      it.t += dt;
+      const p = Math.min(1, it.t / it.dur);
+      const ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+
+      // Compute entrance/exit alpha & tilt
+      const enter = p < 0.20 ? ease(p / 0.20) : 1;
+      const exit  = p > 0.82 ? ease((p - 0.82) / 0.18) : 0;
+      const alpha = enter * (1 - exit);
+      const pouring = p >= 0.18 && p <= 0.84;
+      const pourProg = Math.max(0, Math.min(1, (p - 0.18) / 0.66));
+
+      if (pouring) {
+        it.sfxTick += dt;
+        if (it.sfxTick > 0.12) { it.sfxTick = 0; sfx('pour'); }
+        if (it.onProgress) it.onProgress(pourProg);
+        if (!it.impacted && pourProg > 0.14) {
+          it.impacted = true;
+          if (it.onImpact) it.onImpact();
+        }
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+      if (it.kind === 'bottle') {
+        const sgn = it.side;
+        const holdX = it.toX + sgn * 48 + sgn * (1 - enter + exit) * 44;
+        const holdY = Math.max(46, it.toY - 62) - (1 - enter + exit) * 20;
+        const tilt = -sgn * (0.25 + (pouring ? 1.02 : (p < 0.18 ? (p/0.18)*1.02 : (1-exit)*1.02)));
+
+        // Compute lip world coordinates
+        const lipLocalX = 0, lipLocalY = -36;
+        const cos = Math.cos(tilt), sin = Math.sin(tilt);
+        const mouthX = holdX + lipLocalX * cos - lipLocalY * sin;
+        const mouthY = holdY + lipLocalX * sin + lipLocalY * cos;
+
+        // Draw curved parabolic pouring stream BEHIND lip
+        if (pouring) {
+          const streamHead = Math.min(1, pourProg * 5.2);
+          const endX = mouthX + (it.toX - mouthX) * streamHead;
+          const endY = mouthY + (it.toY - mouthY) * streamHead;
+          const ctrlX = (mouthX + endX) * 0.5 - sgn * 10;
+          const ctrlY = mouthY + 8;
+
+          ctx.strokeStyle = it.color;
+          ctx.lineWidth = 4.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(mouthX, mouthY); ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY); ctx.stroke();
+          // Glistening animated stream specular highlight
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([7, 7]);
+          ctx.lineDashOffset = -labTime * 110;
+          ctx.beginPath(); ctx.moveTo(mouthX, mouthY); ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY); ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (streamHead >= 0.98) {
+            // Splash droplets + impact ripple ring!
+            if (Math.random() < 0.7) {
+              it.splashes.push({ x: it.toX + (Math.random()-0.5)*5, y: it.toY, vx: (Math.random()-0.5)*46, vy: -26 - Math.random()*32, life: 0.35 });
+            }
+            const rRip = 4 + ((labTime * 42) % 14);
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.ellipse(it.toX, it.toY, rRip, rRip*0.32, 0, 0, Math.PI*2); ctx.stroke();
+          }
+        }
+
+        // Draw Realistic Narrow-Mouth Reagent Bottle (细口试剂瓶)
+        ctx.save();
+        ctx.translate(holdX, holdY);
+        ctx.rotate(tilt);
+        const bw = 34, bh = 54;
+        const bp = new Path2D();
+        bp.moveTo(-7, -36); bp.lineTo(7, -36); bp.lineTo(7, -24);
+        bp.quadraticCurveTo(bw/2, -20, bw/2, -10);
+        bp.lineTo(bw/2, 22); bp.quadraticCurveTo(bw/2, 28, bw/2-6, 28);
+        bp.lineTo(-bw/2+6, 28); bp.quadraticCurveTo(-bw/2, 28, -bw/2, 22);
+        bp.lineTo(-bw/2, -10); bp.quadraticCurveTo(-bw/2, -20, -7, -24); bp.closePath();
+
+        ctx.save(); ctx.clip(bp);
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.16)'; ctx.fillRect(-bw/2, -36, bw, 66);
+        // Remaining liquid inside bottle decreases smoothly while pouring!
+        const rem = 0.72 - pourProg * 0.34;
+        ctx.fillStyle = it.color;
+        ctx.fillRect(-bw/2, -36 + (1 - rem) * 58, bw, 66);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.85)'; ctx.lineWidth = 1.8; ctx.stroke(bp);
+        // Bottle neck rim
+        ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-9, -36); ctx.lineTo(9, -36); ctx.stroke();
+        // Crisp white laboratory paper label (贴签朝手心风格!)
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath(); ctx.roundRect(-13, -10, 26, 26, 2.5); ctx.fill();
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 8.5px "JetBrains Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(it.label, 0, 6);
+        ctx.restore();
+      } else if (it.kind === 'dropper') {
+        const dx = it.toX, dy = Math.max(40, it.toY - 88);
+        const squeeze = pouring ? Math.sin(pourProg * Math.PI * 3) * 0.25 : 0;
+        // Red rubber bulb
+        ctx.fillStyle = '#F43F5E';
+        ctx.beginPath(); ctx.roundRect(dx - (8.5 - squeeze*5), dy - 26, (8.5 - squeeze*5)*2, 26, 8); ctx.fill();
+        // Glass pipette tube
+        ctx.fillStyle = 'rgba(226,232,240,0.38)'; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(dx-5, dy); ctx.lineTo(dx-2, dy+44); ctx.lineTo(dx+2, dy+44); ctx.lineTo(dx+5, dy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = it.color;
+        ctx.beginPath(); ctx.moveTo(dx-3.2, dy+20); ctx.lineTo(dx-1.6, dy+43); ctx.lineTo(dx+1.6, dy+43); ctx.lineTo(dx+3.2, dy+20); ctx.closePath(); ctx.fill();
+        if (pouring) {
+          for (let k = 0; k < 2; k++) {
+            const dp = (pourProg * 3.2 + k * 0.5) % 1;
+            const py = dy + 46 + dp * (it.toY - (dy + 46));
+            ctx.fillStyle = it.color;
+            ctx.beginPath(); ctx.arc(dx, py, 3.4, 0, Math.PI*2); ctx.fill();
+          }
+        }
+      } else if (it.kind === 'spoon') {
+        const sx = it.toX + 24 + (1 - enter + exit)*32, sy = Math.max(46, it.toY - 56);
+        const tilt = pouring ? -0.68 : -0.15;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(tilt);
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(38, 0); ctx.stroke();
+        ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.ellipse(-26, 2, 11, 5, 0, 0, Math.PI); ctx.fill();
+        ctx.restore();
+        if (pouring && Math.random() < 0.8) {
+          it.splashes.push({ x: it.toX + (Math.random()-0.5)*14, y: sy + 12, vx: (Math.random()-0.5)*16, vy: 55 + Math.random()*50, life: 0.75, grain: true });
+        }
+      } else if (it.kind === 'spray') {
+        const sx = it.toX + 58 + (1 - enter + exit)*30, sy = it.toY - 8;
+        // Handheld spray bottle silhouette
+        ctx.fillStyle = '#0EA5E9'; ctx.beginPath(); ctx.roundRect(sx+6, sy, 26, 46, 7); ctx.fill();
+        ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.roundRect(sx, sy-14, 24, 14, 4); ctx.fill();
+        if (pouring) {
+          for (let i = 0; i < 16; i++) {
+            const dist = ((labTime*180 + i*19) % 68);
+            const spread = (dist / 68) * 34;
+            const py = sy - 8 + ((i % 7) - 3) * (spread / 3.5);
+            ctx.fillStyle = `rgba(125, 211, 252, ${0.85 * (1 - dist/72)})`;
+            ctx.beginPath(); ctx.arc(sx - dist, py, 2.2, 0, Math.PI*2); ctx.fill();
+          }
+        }
+      }
+
+      // Render splash droplets / falling powder crystals
+      it.splashes.forEach(sp => {
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        sp.vy += (sp.grain ? 90 : 180) * dt;
+        sp.life -= dt;
+        ctx.fillStyle = sp.grain ? '#F8FAFC' : it.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.grain ? 2.4 : 2.1, 0, Math.PI*2); ctx.fill();
+      });
+      it.splashes = it.splashes.filter(sp => sp.life > 0 && sp.y < (labH || 345) - 42);
+      ctx.restore();
+
+      if (p >= 1) {
+        const cb = it.onDone;
+        this.items.splice(idx, 1);
+        if (cb) cb();
+      }
+    }
+  }
+};
+
+/* =====================================================================
+   ALL 16 PEP GRADE 9 VOL.1 TEXTBOOK EXPERIMENTS CATALOG
+   ===================================================================== */
+const LABS = [
+  { id:'u1_changes', u:1, icon:'🧪', name:'01 物质变化四连探', eq:'CuSO₄ + 2NaOH = Cu(OH)₂↓ + Na₂SO₄' },
+  { id:'u1_candle',  u:1, icon:'🕯️', name:'02 蜡烛及其燃烧探究', eq:'石蜡 + O₂ —点燃→ CO₂ + H₂O' },
+  { id:'u1_breath',  u:1, icon:'🫁', name:'03 呼出气体与气密性', eq:'CO₂ + Ca(OH)₂ = CaCO₃↓ + H₂O' },
+  { id:'u2_air',     u:2, icon:'🔴', name:'04 红磷测氧气含量', eq:'4P + 5O₂ —点燃→ 2P₂O₅' },
+  { id:'u2_burn',    u:2, icon:'✨', name:'05 氧气三大燃烧实验', eq:'3Fe + 2O₂ —点燃→ Fe₃O₄' },
+  { id:'u2_o2prep',  u:2, icon:'⚗️', name:'06 实验室制取氧气', eq:'2KMnO₄ —△→ K₂MnO₄ + MnO₂ + O₂↑' },
+  { id:'u3_mol',     u:3, icon:'🫧', name:'07 品红扩散与氨分子', eq:'微观：分子不断运动 · 分子间有间隔' },
+  { id:'u4_purify',  u:4, icon:'💧', name:'08 水的净化(沉淀/过滤/蒸馏)', eq:'明矾沉降 → 过滤(引流) → 活性炭 → 蒸馏' },
+  { id:'u4_elec',    u:4, icon:'⚡', name:'09 电解水与氢气验纯', eq:'2H₂O —通电→ 2H₂↑ + O₂↑' },
+  { id:'u5_mass',    u:5, icon:'⚖️', name:'10 质量守恒四大实验', eq:'Fe + CuSO₄ = FeSO₄ + Cu' },
+  { id:'u6_cuo',     u:6, icon:'🔥', name:'11 木炭/CO还原氧化铜', eq:'C + 2CuO —高温→ 2Cu + CO₂↑' },
+  { id:'u6_co2prep', u:6, icon:'🫧', name:'12 二氧化碳制取与验满', eq:'CaCO₃ + 2HCl = CaCl₂ + H₂O + CO₂↑' },
+  { id:'u6_co2prop', u:6, icon:'🌺', name:'13 CO₂性质(蜡烛/瘪瓶/石蕊)', eq:'CO₂ + H₂O = H₂CO₃' },
+  { id:'u7_fire',    u:7, icon:'🔥', name:'14 燃烧条件与水火相容', eq:'4P + 5O₂ —点燃→ 2P₂O₅' },
+  { id:'u7_dust',    u:7, icon:'💥', name:'15 灭火对比与粉尘爆炸', eq:'有限空间可燃粉尘遇明火 → 剧烈爆炸' },
+  { id:'u7_energy',  u:7, icon:'🌡️', name:'16 反应能量变化(放热)', eq:'CaO + H₂O = Ca(OH)₂ (放热)' }
+];
+
+let unitFilter = 0; // 0 = all
+let curLab = 0;
+let labTime = 0;
+
+/* State dictionary for all 16 experiments */
+const ST = {
+  // 01: Changes (4 demos)
+  c1: { mode:'boil', lit:false, boilT:25, drops:[], crush:0, pestleY:0, grains:[], naohDrops:0, precip:0, hclOn:false, hclFill:0, hclPouring:false, limeMilk:0, bubs:[] },
+  // 02: Candle
+  c2: { lit:true, splintIn:false, charLvl:0, beakerOver:false, fog:0, limeTest:false, limeFill:0, whiteSmoke:0, relitArc:0, smokeP:[] },
+  // 03: Breath & Airtightness
+  c3: { mode:'breath', test:'none', limeFill:0, limeR:0, splintL:true, splintR:true, fogGlass:0, handOn:false, bubs:[], colH:0 },
+  // 04: Air O2
+  c4: { phase:'ready', temp:25, press:101, burnT:0, water:0, target:0.2, errP:false, errLeak:false, errC:false, smoke:[] },
+  // 05: O2 Burns
+  c5: { sample:'fe', pureO2:true, waterBot:true, burning:false, bt:0, cracked:false, limeMilk:0, limeFill:0, sparks:[] },
+  // 06: O2 Prep
+  c6: { method:'kmno4', cotton:true, on:false, h2o2Fill:0.06, gas:0, suck:false, suckP:0, safeDone:false, splint:0, bubs:[] },
+  // 07: Molecules
+  c7: { mode:'dye', dropped:false, dyeL:[], dyeR:[], temp:25, xray:true, red:0, mols:[], mixed:false, mixP:0 },
+  // 08: Water Purification
+  c8: { mode:'filter', alumAdded:false, settle:0, mudP:[], pouring:false, useRod:true, torn:false, filtrProg:0, drops:[], carbonOn:false, carbonTopFill:0.12, carbonClr:0, distLit:false, distDrop:0, soapShaken:false },
+  // 09: Electrolysis & H2
+  c9: { mode:'elec', volt:0, na2so4:true, micro:false, h2:0, o2:0, tH2:0, tO2:0, bubs:[], h2Pure:true, h2Tested:false, h2Flame:0, h2Dew:0 },
+  // 10: Conservation of Mass (4 experiments)
+  c10: { mode:'fe_cu', started:false, prog:0, sealed:false, hclFill:0.08, tipP:0, mass:128.40, balloon:0, flash:0, bubs:[], smoke:[] },
+  // 11: C / CO + CuO
+  c11: { mode:'c', gasFlow:false, lampOn:false, tailLamp:false, prog:0, boom:0, bubs:[] },
+  // 12: CO2 Prep
+  c12: { reagent:'hcl', tubeLow:true, on:false, acidFill:0.06, rxnT:0, gas:0, testMouth:false, splintOut:false, bubs:[] },
+  // 13: CO2 Properties
+  c13: { mode:'candle', pour:false, co2L:0, fog:true, lowLit:true, hiLit:true, bottleFill:0, capped:false, shake:false, crush:0, press:101, wet:false, inCO2:false, red:0, heat:false },
+  // 14: Combustion Conditions
+  c14: { temp:25, o2Pipe:false, cuWhite:false, subWhite:false, smoke:[], bubs:[] },
+  // 15: Extinguish & Dust Explosion
+  c15: { mode:'dust', candles:[1,1,1], cov2:false, fizz3:false, fizzFill:0, dustPuff:0, exploded:false, lidY:0, lidVy:0, dustP:[], flash:0 },
+  // 16: Exothermic Reactions
+  c16: { mode:'cao', started:false, liqFill:0.05, temp:25, hist:[25], steam:[], bubs:[] }
+};
+
+function markLabDone(idx, msg) {
+  doneLabs.add(LABS[idx].id);
+  document.getElementById('progBadge').textContent = `实验 ${doneLabs.size}/${LABS.length}`;
+  renderLabChips();
+  if (msg) setStatus(msg, 'good');
+}
+
+function setStatus(html, cls='') {
+  const el = document.getElementById('statusStrip');
+  el.className = 'status-strip' + (cls ? ' ' + cls : '');
+  el.innerHTML = html;
+}
+
+function setEqHUD(txt) {
+  document.getElementById('hudEq').textContent = txt || LABS[curLab].eq;
+}
+
+/* ================= LAB 01-07 RENDERERS & ACTIONS ================= */
+function drawLab01(ctx, W, H, dt, hud) {
+  const s = ST.c1;
+  if (s.mode === 'boil') {
+    setEqHUD('物理变化：H₂O(液) —加热→ H₂O(气) —遇冷→ H₂O(液)');
+    LabGFX.retortStand(ctx, W*0.2, H-40, 215, 138, 62);
+    if (s.lit) {
+      s.boilT = Math.min(100, s.boilT + dt*36);
+      if (s.boilT > 94 && Math.random()<0.45) s.bubs.push({x:W*0.44+(Math.random()-0.5)*14, y:190, r:2+Math.random()*3});
+      if (s.boilT > 85 && Math.random()<0.3) s.drops.push({x:W*0.60+(Math.random()-0.5)*28, y:86, vy:0, fell:false});
+    } else {
+      s.boilT = Math.max(25, s.boilT - dt*15);
+    }
+    LabGFX.alcoholLamp(ctx, W*0.36, H-40, s.lit, labTime, false, 0.92);
+    LabGFX.testTube(ctx, W*0.44, 155, 16, 118, 0.55, 0.44, 'rgba(56,189,248,0.52)');
+    // Cold angled glass plate catching steam condensation
+    ctx.save(); ctx.translate(W*0.62, 82); ctx.rotate(-0.32);
+    ctx.fillStyle = 'rgba(203,213,225,0.28)'; ctx.strokeStyle = 'rgba(241,245,249,0.75)'; ctx.lineWidth = 2;
+    ctx.fillRect(-46, -4, 92, 8); ctx.strokeRect(-46, -4, 92, 8);
+    ctx.restore();
+    // Steam wisps + condensed water drops
+    if (s.boilT > 82) {
+      for (let i = 0; i < 4; i++) {
+        const p = (labTime*1.3 + i*0.25) % 1;
+        ctx.fillStyle = `rgba(226,232,240,${0.35*(1-p)})`;
+        ctx.beginPath(); ctx.arc(W*0.54 + p*24 + Math.sin(labTime*5+i)*4, 112 - p*26, 5+p*9, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    s.drops.forEach(d => {
+      d.vy += 120*dt; d.y += d.vy*dt;
+      ctx.fillStyle = '#7DD3FC'; ctx.beginPath(); ctx.arc(d.x, d.y, 2.8, 0, Math.PI*2); ctx.fill();
+    });
+    s.drops = s.drops.filter(d => d.y < H-42);
+    s.bubs.forEach(b => {
+      b.y -= 45*dt; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    });
+    s.bubs = s.bubs.filter(b => b.y > 140);
+    hud.innerHTML = `<div class="hud-pill">🌡️ 水温: ${Math.round(s.boilT)}℃</div><div class="hud-pill">${s.boilT>=98?'💨 沸腾凝结成水滴':'物理变化'}</div>`;
+  } else if (s.mode === 'crush') {
+    setEqHUD('物理变化：块状胆矾(CuSO₄·5H₂O) → 蓝色粉末');
+    const cx = W*0.5, cy = H-102;
+    if (s.pestleY > 0) s.pestleY = Math.max(0, s.pestleY - dt*90);
+    // Porcelain mortar bowl
+    const mg = ctx.createLinearGradient(cx-68, cy, cx+68, cy+58);
+    mg.addColorStop(0, '#F1F5F9'); mg.addColorStop(1, '#94A3B8');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.moveTo(cx-68, cy); ctx.quadraticCurveTo(cx-58, cy+60, cx-30, cy+62);
+    ctx.lineTo(cx+30, cy+62); ctx.quadraticCurveTo(cx+58, cy+60, cx+68, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.ellipse(cx, cy, 68, 13, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1E293B'; ctx.beginPath(); ctx.ellipse(cx, cy+2, 56, 9, 0, 0, Math.PI*2); ctx.fill();
+    // Blue CuSO4·5H2O crystals shrinking as crush increases -> fine powder pile!
+    const powH = s.crush * 14;
+    if (powH > 1) {
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath(); ctx.ellipse(cx, cy+5, 22+s.crush*26, 5+powH*0.35, 0, 0, Math.PI*2); ctx.fill();
+    }
+    const chunks = Math.max(0, 6 - Math.floor(s.crush * 6));
+    for (let i = 0; i < chunks; i++) {
+      ctx.fillStyle = '#0284C7';
+      ctx.beginPath(); ctx.roundRect(cx-34+i*12, cy-4+(i%2)*4, 11, 9, 2); ctx.fill();
+    }
+    // Porcelain Pestle
+    ctx.save(); ctx.translate(cx + 22, cy - 28 + s.pestleY); ctx.rotate(0.42);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.beginPath(); ctx.roundRect(-9, -64, 18, 92, 9); ctx.fill();
+    ctx.restore();
+    hud.innerHTML = `<div class="hud-pill">研磨度: ${Math.round(s.crush*100)}%</div><div class="hud-pill">仅形状改变 · 物理变化</div>`;
+  } else if (s.mode === 'precip') {
+    setEqHUD('CuSO₄ + 2NaOH = Cu(OH)₂↓ + Na₂SO₄');
+    const cx = W*0.5;
+    if (s.naohDrops > 0) s.precip = Math.min(1, s.precip + dt*0.45);
+    // Test tube with blue CuSO4
+    LabGFX.testTube(ctx, cx, H-125, 22, 152, 0, 0.56, 'rgba(14, 165, 233, 0.52)');
+    // Flocculent deep blue Cu(OH)2 precipitate cloud
+    if (s.precip > 0) {
+      for (let i = 0; i < 18; i++) {
+        const py = H-90 - (i%6)*8*s.precip + Math.sin(labTime*2+i)*2;
+        const px = cx + Math.cos(i*2.1)*13;
+        ctx.fillStyle = `rgba(37, 99, 235, ${0.55*s.precip})`;
+        ctx.beginPath(); ctx.arc(px, py, 4.5 + (i%3)*2, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    // Idle glass dropper (hidden while PourFX animated squeezing dropper is active!)
+    if (!PourFX.active()) {
+      ctx.fillStyle = '#F43F5E'; ctx.beginPath(); ctx.roundRect(cx-9, 32, 18, 28, 9); ctx.fill();
+      ctx.fillStyle = 'rgba(226,232,240,0.45)'; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(cx-5, 60); ctx.lineTo(cx-2, 114); ctx.lineTo(cx+2, 114); ctx.lineTo(cx+5, 60); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    hud.innerHTML = `<div class="hud-pill">滴加 NaOH: ${s.naohDrops} 滴</div><div class="hud-pill">${s.precip>0.3?'💙 蓝色絮状沉淀 Cu(OH)₂↓':'化学变化'}</div>`;
+  } else {
+    setEqHUD('CaCO₃ + 2HCl = CaCl₂ + H₂O + CO₂↑');
+    if (s.hclOn) {
+      s.limeMilk = Math.min(1, s.limeMilk + dt*0.32);
+      if (Math.random()<0.55) {
+        s.bubs.push({x:W*0.30+(Math.random()-0.5)*14, y:H-76, r:2.5+Math.random()*2});
+        s.bubs.push({x:W*0.70+(Math.random()-0.5)*10, y:H-76, r:2.5+Math.random()*2});
+      }
+    }
+    // Test tube with limestone + dynamic rising HCl level; stopper lifts during pour then snaps shut!
+    LabGFX.testTube(ctx, W*0.30, H-125, 20, 146, 0, s.hclFill, 'rgba(186,230,253,0.42)', '#94A3B8');
+    if (!s.hclPouring) {
+      LabGFX.stopper(ctx, W*0.30, H-202, 42, 34, 14);
+      LabGFX.tube(ctx, [[W*0.30, H-198], [W*0.30, 82], [W*0.70, 82], [W*0.70, H-68]]);
+    } else {
+      LabGFX.tube(ctx, [[W*0.48, 82], [W*0.70, 82], [W*0.70, H-68]]);
+    }
+    LabGFX.testTube(ctx, W*0.70, H-125, 20, 146, 0, 0.5, `rgba(248,250,252,${0.22+s.limeMilk*0.72})`);
+    s.bubs.forEach(b => {
+      b.y -= 65*dt; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    });
+    s.bubs = s.bubs.filter(b => b.y > H-145);
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('石灰石+稀盐酸', W*0.30, H-16); ctx.fillText('澄清石灰水', W*0.70, H-16);
+    hud.innerHTML = `<div class="hud-pill">${s.hclOn?'🫧 产生大量气泡':'准备反应'}</div><div class="hud-pill">石灰水浑浊: ${Math.round(s.limeMilk*100)}%</div>`;
+  }
+}
+
+function drawLab02(ctx, W, H, dt, hud) {
+  const s = ST.c2;
+  const cx = W*0.5, cy = H-42;
+  setEqHUD('石蜡 + O₂ —点燃→ CO₂ + H₂O');
+
+  // Candle saucer + realistic paraffin pillar
+  ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.ellipse(cx, cy, 48, 8, 0, 0, Math.PI*2); ctx.fill();
+  const wg = ctx.createLinearGradient(cx-20, 0, cx+20, 0);
+  wg.addColorStop(0, '#CBD5E1'); wg.addColorStop(0.4, '#FFFFFF'); wg.addColorStop(1, '#94A3B8');
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.roundRect(cx-20, cy-116, 40, 114, [5,5,2,2]); ctx.fill();
+  // Melted wax dip & wick
+  ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.ellipse(cx, cy-116, 20, 4.5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(cx, cy-116); ctx.lineTo(cx, cy-130); ctx.stroke();
+
+  if (s.lit) {
+    LabGFX.flame(ctx, cx, cy-130, 1.55, labTime, '#F97316', '#FEF08A', '#38BDF8');
+    // 3-zone flame pointer labels
+    ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#FDBA74'; ctx.fillText('← 外焰 (最热)', cx+24, cy-172);
+    ctx.fillStyle = '#FEF08A'; ctx.fillText('← 内焰 (最亮)', cx+22, cy-154);
+    ctx.fillStyle = '#7DD3FC'; ctx.fillText('← 焰心 (温度最低)', cx+18, cy-136);
+  } else {
+    // Rising white paraffin smoke (白烟)
+    s.whiteSmoke = Math.min(1, s.whiteSmoke + dt*0.8);
+    if (Math.random()<0.5) s.smokeP.push({x:cx+(Math.random()-0.5)*5, y:cy-132, vy:-44, r:4+Math.random()*5, a:0.75});
+  }
+
+  // Horizontal matchstick charring test (两端黑、中间白!)
+  if (s.splintIn && s.lit) {
+    s.charLvl = Math.min(1, s.charLvl + dt*0.65);
+    const my = cy - 154;
+    ctx.fillStyle = '#FDE68A'; ctx.fillRect(cx-52, my-2.5, 104, 5);
+    // Charred black bands precisely at outer flame zone!
+    ctx.fillStyle = `rgba(15, 23, 42, ${s.charLvl})`;
+    ctx.fillRect(cx-24, my-2.8, 12, 5.6);
+    ctx.fillRect(cx+12, my-2.8, 12, 5.6);
+  }
+
+  // Inverted cold dry beaker collecting water mist (flips upright when pouring limewater!)
+  if (s.beakerOver) {
+    if (s.lit && !s.limeTest) s.fog = Math.min(1, s.fog + dt*0.5);
+    LabGFX.gasJar(ctx, cx-52, cy-245, 104, 112, s.limeFill, 'rgba(248,250,252,0.72)', s.limeTest ? 'rgba(248,250,252,0.22)' : `rgba(186,230,253,${s.fog*0.32})`, false, !s.limeTest);
+    if (s.fog > 0.2 && !s.limeTest) {
+      ctx.fillStyle = 'rgba(186,230,253,0.75)';
+      for (let i=0;i<14;i++) { ctx.beginPath(); ctx.arc(cx-38+(i%5)*19, cy-222+Math.floor(i/5)*24, 2.2, 0, Math.PI*2); ctx.fill(); }
+    }
+  }
+
+  // White smoke particles & flame-down-smoke relight arc
+  s.smokeP.forEach(p => {
+    p.y += p.vy*dt; p.x += Math.sin(labTime*4+p.y*0.1)*0.4; p.a -= dt*0.45;
+    ctx.fillStyle = `rgba(241,245,249,${Math.max(0,p.a)})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  });
+  s.smokeP = s.smokeP.filter(p => p.a > 0.02);
+
+  if (s.relitArc > 0) {
+    s.relitArc = Math.max(0, s.relitArc - dt*2.4);
+    const fy = cy - 130 - s.relitArc * 75;
+    LabGFX.flame(ctx, cx, fy, 1.1, labTime, '#FACC15', '#FFFFFF', null);
+    if (s.relitArc === 0) s.lit = true;
+  }
+
+  hud.innerHTML = `<div class="hud-pill">${s.lit?'🔥 外焰温度最高':'💨 白烟=石蜡固体小颗粒'}</div><div class="hud-pill">${s.limeTest?'🥛 石灰水变浑浊(CO₂)':s.fog>0.4?'💧 杯壁出现水雾(H₂O)':'三层火焰'}</div>`;
+}
+
+function drawLab03(ctx, W, H, dt, hud) {
+  const s = ST.c3;
+  if (s.mode === 'breath') {
+    setEqHUD('呼出气体：CO₂↑、H₂O↑、O₂↓');
+    if (s.test === 'lime') s.limeR = Math.min(1, s.limeR + dt*0.7);
+    if (s.test === 'fog') s.fogGlass = Math.min(1, s.fogGlass + dt*0.75);
+    const lx = W*0.26 - 44, rx = W*0.74 - 44, jy = 92;
+    LabGFX.gasJar(ctx, lx, jy, 88, 152, s.limeFill, 'rgba(203,213,225,0.34)', '', false);
+    LabGFX.gasJar(ctx, rx, jy, 88, 152, s.limeFill, `rgba(248,250,252,${0.25+s.limeR*0.7})`, '', false);
+    if (s.test === 'splint') {
+      // Two wooden splints lowered in
+      ctx.strokeStyle = '#D97706'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lx+44, 52); ctx.lineTo(lx+44, 155); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx+44, 52); ctx.lineTo(rx+44, 155); ctx.stroke();
+      LabGFX.flame(ctx, lx+44, 156, 0.85, labTime);
+      // Right splint snuffed out with wisp of smoke
+      ctx.fillStyle = 'rgba(203,213,225,0.5)';
+      ctx.beginPath(); ctx.arc(rx+44, 146 - (labTime*22)%25, 5, 0, Math.PI*2); ctx.fill();
+    }
+    if (s.test === 'fog') {
+      ctx.fillStyle = 'rgba(203,213,225,0.2)'; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.5;
+      ctx.fillRect(W*0.5-64, 50, 128, 30); ctx.strokeRect(W*0.5-64, 50, 128, 30);
+      ctx.fillStyle = `rgba(186,230,253,${s.fogGlass*0.65})`;
+      ctx.beginPath(); ctx.ellipse(W*0.5, 65, 42*s.fogGlass, 10*s.fogGlass, 0, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('吸入空气', lx+44, H-16); ctx.fillText('呼出气体', rx+44, H-16);
+    hud.innerHTML = `<div class="hud-pill">左: 空气</div><div class="hud-pill">右: 呼出气体 (CO₂多·O₂少·水汽多)</div>`;
+  } else {
+    setEqHUD('检查气密性：手捂冒气泡 · 松手成水柱');
+    if (s.handOn) {
+      s.colH = Math.max(0, s.colH - dt*45);
+      if (Math.random()<0.45) s.bubs.push({x:W*0.66+(Math.random()-0.5)*8, y:H-66, r:2.5+Math.random()*3});
+    } else if (s.bubs.length > 0 || s.colH > 0) {
+      s.colH = Math.min(34, s.colH + dt*28);
+    }
+    LabGFX.testTube(ctx, W*0.28, H-135, 19, 148, 0, 0);
+    LabGFX.stopper(ctx, W*0.28, H-214, 40, 32, 14);
+    LabGFX.beaker(ctx, W*0.52, H-128, 100, 88, 0.72, 'rgba(56,189,248,0.48)', labTime);
+    LabGFX.tube(ctx, [[W*0.28, H-210], [W*0.28, 76], [W*0.66, 76], [W*0.66, H-66]]);
+    // Visible rising water column inside tube after releasing hand
+    if (s.colH > 1) {
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(W*0.66, H-66); ctx.lineTo(W*0.66, H-102 - s.colH); ctx.stroke();
+    }
+    // Warm hands gripping tube
+    if (s.handOn) {
+      const hg = ctx.createRadialGradient(W*0.28, H-132, 4, W*0.28, H-132, 44);
+      hg.addColorStop(0, 'rgba(251, 146, 60, 0.55)'); hg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(W*0.28, H-132, 44, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#FDBA74';
+      for (let i=0;i<4;i++) { ctx.beginPath(); ctx.roundRect(W*0.28-26, H-158+i*13, 52, 9, 5); ctx.fill(); }
+    }
+    s.bubs.forEach(b => {
+      b.y -= 55*dt; ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    });
+    s.bubs = s.bubs.filter(b => b.y > H-106);
+    hud.innerHTML = `<div class="hud-pill">${s.handOn?'✋ 手捂升温膨胀':'🖐️ 松手冷却气压降'}</div><div class="hud-pill">${s.colH>18?'✅ 水柱稳定 · 气密性良好':'观察导管口'}</div>`;
+  }
+}
+
+function drawLab04(ctx, W, H, dt, hud) {
+  const s = ST.c4;
+  setEqHUD(s.errC ? 'C + O₂ —点燃→ CO₂ (生成气体无压差！)' : '4P + 5O₂ —点燃→ 2P₂O₅');
+  const jx = W*0.14, jy = 86, jw = 114, jh = H - 128;
+  const bx = W*0.66, by = H - 134, bw = 88, bh = 94;
+
+  if (s.phase === 'burn') {
+    s.burnT += dt; s.temp = Math.min(280, s.temp + dt*120); s.press = Math.min(138, 101 + (s.temp-25)*0.15);
+    if (!s.errC && Math.random()<0.75) {
+      s.smoke.push({x:jx+jw*0.45+(Math.random()-0.5)*20, y:jy+jh*0.66, vx:(Math.random()-0.5)*18, vy:-28-Math.random()*24, r:9+Math.random()*14, a:0.75});
+    }
+    if (s.burnT > 2.4) { s.phase = 'cool'; setStatus('💨 火焰熄灭！瓶内高温，先【冷却至室温】再【打开止水夹】'); renderControls(); }
+  } else if (s.phase === 'cool') {
+    s.temp = Math.max(25, s.temp - dt*15);
+    const lost = s.errC ? 0 : (s.errP ? 10 : (s.errLeak ? 7 : 21));
+    s.press = Math.max(101 - lost, 101 - lost + (s.temp - 25)*0.14);
+  } else if (s.phase === 'open') {
+    s.water += (s.target - s.water) * Math.min(1, dt*3.6);
+    s.press += (101 - s.press) * Math.min(1, dt*4);
+  }
+
+  s.smoke.forEach(p => {
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    if (p.y < jy+26) { p.y = jy+26; p.vy *= -0.25; }
+    if (p.x < jx+12) p.x = jx+12; if (p.x > jx+jw-12) p.x = jx+jw-12;
+    p.a -= dt*(s.phase==='open'?0.4:0.04);
+  });
+  s.smoke = s.smoke.filter(p => p.a > 0.02);
+
+  // Delivery tube + spring clip
+  LabGFX.tube(ctx, [[jx+jw*0.64, jy+10], [jx+jw*0.64, 48], [bx+bw*0.35, 48], [bx+bw*0.35, by+bh-14]], s.phase==='open'?'#38BDF8':'');
+  const cxClip = (jx+jw*0.64 + bx+bw*0.35)/2;
+  ctx.fillStyle = s.phase==='open' ? '#10B981' : '#EF4444';
+  ctx.beginPath(); ctx.roundRect(cxClip-13, 39, 26, 18, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(s.phase==='open'?'开':'夹', cxClip, 51);
+
+  // Wide-mouth bottle with 5 precision marks
+  LabGFX.gasJar(ctx, jx, jy, jw, jh, 0.09 + s.water*0.91, 'rgba(56,189,248,0.55)', '', false);
+  LabGFX.stopper(ctx, jx+jw/2, jy-4, jw*0.58, jw*0.5, 16);
+  const topY = jy+28, botY = jy+jh*0.91, span = botY - topY;
+  ctx.strokeStyle = '#FBBF24'; ctx.fillStyle = '#FCD34D'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'right';
+  for (let i=1;i<=4;i++) {
+    const gy = botY - span*i/5;
+    ctx.lineWidth = i===1 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(jx, gy); ctx.lineTo(jx+(i===1?16:10), gy); ctx.stroke();
+    if (i===1) ctx.fillText('1/5', jx-4, gy+3);
+  }
+  s.smoke.forEach(p => { ctx.fillStyle = `rgba(241,245,249,${p.a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); });
+
+  // Combustion spoon + Red P
+  const sx = jx+jw*0.44, sy = jy+jh*0.67;
+  ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(sx, jy-2); ctx.lineTo(sx, sy); ctx.stroke();
+  ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(sx, sy+2, 10, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = s.errC ? '#334155' : '#DC2626';
+  ctx.beginPath(); ctx.ellipse(sx, sy, s.errP?5:9, s.errP?3:5, 0, 0, Math.PI*2); ctx.fill();
+  if (s.phase === 'burn') LabGFX.flame(ctx, sx, sy-2, 1.35, labTime, s.errC?'#FB923C':'#FACC15', '#FFFFFF', null);
+
+  LabGFX.beaker(ctx, bx, by, bw, bh, Math.max(0.28, 0.74 - s.water*1.15), 'rgba(56,189,248,0.55)', labTime);
+  LabGFX.thermometer(ctx, jx-16, jy+20, 115, s.temp, 20, 280);
+
+  hud.innerHTML = `<div class="hud-pill">🌡️ ${Math.round(s.temp)}℃ · 气压 ${Math.round(s.press)}kPa</div><div class="hud-pill">💧 进水: ${(s.water*5).toFixed(2)} / 5</div>`;
+}
+
+function drawLab05(ctx, W, H, dt, hud) {
+  const s = ST.c5;
+  const eqs = { fe:'3Fe + 2O₂ —点燃→ Fe₃O₄', s:'S + O₂ —点燃→ SO₂', c:'C + O₂ —点燃→ CO₂' };
+  setEqHUD(eqs[s.sample]);
+  const jx = W*0.5 - 66, jy = 62, jw = 132, jh = H - 104;
+
+  const liqCol = s.limeMilk > 0.05 ? `rgba(248,250,252,${0.32+s.limeMilk*0.62})` : 'rgba(56,189,248,0.45)';
+  const jarLiq = Math.max(s.waterBot ? 0.14 : 0, s.limeFill);
+  LabGFX.gasJar(ctx, jx, jy, jw, jh, jarLiq, liqCol, s.pureO2?'rgba(56,189,248,0.08)':'', !PourFX.active());
+  const cx = jx+jw/2, cy = jy+jh*0.54;
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(cx, jy-14); ctx.lineTo(cx, cy-18); ctx.stroke();
+
+  if (s.sample === 'fe') {
+    // Helical iron wire + matchstick igniter at bottom tip!
+    ctx.strokeStyle = s.burning ? (s.pureO2?'#FEF08A':'#EF4444') : '#CBD5E1'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let k=0;k<28;k++) { const px = cx+Math.cos(k*0.85)*11, py = cy-22+k*1.5; k?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+    ctx.stroke();
+    if (!s.burning) {
+      ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(cx-4, cy+20); ctx.lineTo(cx+8, cy+34); ctx.stroke();
+      ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(cx+9, cy+35, 3, 0, Math.PI*2); ctx.fill();
+    }
+    if (s.burning && s.pureO2) {
+      for (let i=0;i<9;i++) {
+        const a = Math.random()*Math.PI*2, sp = 75+Math.random()*155;
+        s.sparks.push({x:cx, y:cy+6, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-25, life:0.55+Math.random()*0.38, col:Math.random()<0.4?'#FFFFFF':'#FBBF24'});
+      }
+      if (Math.random()<0.25) {
+        s.sparks.push({x:cx+(Math.random()-0.5)*10, y:cy+12, vx:(Math.random()-0.5)*20, vy:95, life:1.1, col:'#FB923C', bead:true});
+      }
+      const gl = ctx.createRadialGradient(cx, cy+4, 2, cx, cy+4, 42);
+      gl.addColorStop(0, 'rgba(255,255,255,0.96)'); gl.addColorStop(0.4, 'rgba(251,191,36,0.58)'); gl.addColorStop(1, 'rgba(251,191,36,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy+4, 42, 0, Math.PI*2); ctx.fill();
+    }
+  } else if (s.sample === 's') {
+    ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(cx, cy+6, 11, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.ellipse(cx, cy+4, 9, 5, 0, 0, Math.PI*2); ctx.fill();
+    if (s.burning) {
+      LabGFX.flame(ctx, cx, cy+2, s.pureO2?1.65:0.9, labTime, s.pureO2?'#7C3AED':'#38BDF8', s.pureO2?'#60A5FA':'#BAE6FD', '#FFFFFF');
+      if (Math.random()<0.45) s.sparks.push({x:cx+(Math.random()-0.5)*14, y:cy-16, vx:(Math.random()-0.5)*16, vy:-34, life:1.1, smoke:true, col:'rgba(196,181,253,0.4)'});
+    }
+  } else {
+    // Crucible tongs gripping charcoal block
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx-4, jy-14); ctx.lineTo(cx-11, cy-4); ctx.moveTo(cx+4, jy-14); ctx.lineTo(cx+11, cy-4); ctx.stroke();
+    ctx.fillStyle = s.burning ? (s.pureO2?'#FFFFFF':'#DC2626') : '#334155';
+    ctx.beginPath(); ctx.roundRect(cx-11, cy-8, 22, 18, 4); ctx.fill();
+    if (s.burning) {
+      const r = s.pureO2 ? 60 : 24;
+      const gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+      gl.addColorStop(0, s.pureO2?'rgba(255,255,255,0.98)':'rgba(239,68,68,0.85)');
+      gl.addColorStop(0.5, s.pureO2?'rgba(254,249,195,0.5)':'rgba(239,68,68,0.2)');
+      gl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // Motion-blurred spark streaks!
+  s.sparks.forEach(p => {
+    const ox = p.x, oy = p.y;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    if (!p.smoke) p.vy += 210*dt;
+    p.life -= dt;
+    if (p.y > jy+jh-6) { p.y = jy+jh-6; p.vy *= -0.3; p.vx *= 0.5; }
+    if (p.smoke) {
+      ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life*0.7);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI*2); ctx.fill();
+    } else if (p.bead) {
+      ctx.fillStyle = p.y >= jy+jh-8 ? '#334155' : '#FB923C';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.strokeStyle = p.col; ctx.lineWidth = 2.1; ctx.globalAlpha = Math.max(0, p.life*1.4);
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
+  s.sparks = s.sparks.filter(p => p.life > 0);
+
+  if (s.cracked) {
+    ctx.strokeStyle = '#FDA4AF'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, jy+jh); ctx.lineTo(cx-24, jy+jh-26); ctx.lineTo(cx-48, jy+jh-12);
+    ctx.moveTo(cx, jy+jh); ctx.lineTo(cx+20, jy+jh-34); ctx.lineTo(cx+46, jy+jh-46);
+    ctx.moveTo(cx-12, jy+jh-14); ctx.lineTo(cx+6, jy+jh-42);
+    ctx.stroke();
+  }
+  hud.innerHTML = `<div class="hud-pill">${s.pureO2?'纯氧 100% O₂':'空气 21% O₂'}</div><div class="hud-pill">瓶底水/沙: ${s.waterBot?'有 ✓':'无 ⚠️'}</div>`;
+}
+
+function drawLab06(ctx, W, H, dt, hud) {
+  const s = ST.c6;
+  const eqs = { kmno4:'2KMnO₄ —△→ K₂MnO₄ + MnO₂ + O₂↑', kclo3:'2KClO₃ —MnO₂/△→ 2KCl + 3O₂↑', h2o2:'2H₂O₂ —MnO₂→ 2H₂O + O₂↑' };
+  setEqHUD(eqs[s.method]);
+
+  if (s.on && s.gas < 100) {
+    const prev = s.gas; s.gas = Math.min(100, s.gas + dt*24);
+    if (Math.random()<0.5) s.bubs.push({x:W*0.73+(Math.random()-0.5)*14, y:H-64, r:2.5+Math.random()*3});
+    if ((prev<65 && s.gas>=65) || (prev<85 && s.gas>=85)) renderControls();
+  }
+  if (s.suck) s.suckP = Math.min(1, s.suckP + dt*1.2);
+  if (s.splint > 0) s.splint = Math.max(0, s.splint - dt);
+
+  // Left generator
+  if (s.method === 'h2o2') {
+    LabGFX.flask(ctx, W*0.24, 134, 88, H-174, s.h2o2Fill, 'rgba(56,189,248,0.42)', labTime);
+    // MnO2 black catalyst layer at bottom + active effervescence bubbles
+    ctx.fillStyle = '#0F172A'; ctx.fillRect(W*0.24-28, H-48, 56, 7);
+    if (s.on) {
+      for (let i=0;i<6;i++) {
+        const by = H-52 - ((labTime*75 + i*14) % 52);
+        ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(W*0.24-16+(i%4)*10, by, 2.5, 0, Math.PI*2); ctx.stroke();
+      }
+    }
+    LabGFX.stopper(ctx, W*0.24, 128, 28, 22, 12);
+    // Thistle funnel (长颈漏斗液封!) + visible liquid flowing down stem while pouring
+    if (PourFX.active()) {
+      ctx.strokeStyle = 'rgba(125,211,252,0.85)'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(W*0.24, 78); ctx.lineTo(W*0.24, H-58); ctx.stroke();
+    }
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(W*0.24-12, 72); ctx.lineTo(W*0.24-2, 92); ctx.lineTo(W*0.24-2, H-62); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W*0.24+12, 72); ctx.lineTo(W*0.24+2, 92); ctx.lineTo(W*0.24+2, H-62); ctx.stroke();
+  } else {
+    LabGFX.retortStand(ctx, W*0.11, H-40, 215, 136, 52);
+    // Downward-tilted test tube: bottom on LEFT over lamp flame, open mouth tilted slightly DOWN to RIGHT!
+    LabGFX.testTube(ctx, W*0.27, 138, 15, 112, 1.72, 0, '', s.method==='kmno4'?'#581C87':'#CBD5E1');
+    if (s.on) {
+      // Warm thermal glow on heated glass bottom
+      const hg = ctx.createRadialGradient(W*0.27-44, 134, 3, W*0.27-44, 134, 24);
+      hg.addColorStop(0, 'rgba(251,146,60,0.48)'); hg.addColorStop(1, 'rgba(251,146,60,0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(W*0.27-44, 134, 24, 0, Math.PI*2); ctx.fill();
+    }
+    if (s.method==='kmno4' && s.cotton) {
+      ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(W*0.27+40, 145, 7.5, 0, Math.PI*2); ctx.fill();
+    }
+    LabGFX.stopper(ctx, W*0.27+56, 140, 26, 22, 14, 1.72);
+    LabGFX.alcoholLamp(ctx, W*0.16, H-40, s.on, labTime, false, 0.88);
+  }
+
+  // Right water trough & inverted gas jar
+  const tx = W*0.50, ty = H-120, tw = W*0.44, th = 80;
+  const wCol = (s.method==='kmno4' && !s.cotton && s.gas>10) ? 'rgba(192,38,211,0.45)' : 'rgba(56,189,248,0.45)';
+  LabGFX.beaker(ctx, tx, ty, tw, th, 0.75, wCol, labTime, {noTicks:true});
+  const jx = tx+tw*0.22, jw = 78, jh = 128, jy = H-54-jh;
+  LabGFX.gasJar(ctx, jx, jy, jw, jh, Math.max(0.06, 1 - s.gas/100), wCol, 'rgba(56,189,248,0.08)', false, true);
+
+  // Delivery tube
+  const startPt = s.method==='h2o2' ? [W*0.24+6, 128] : [W*0.27+62, 145];
+  const endY = s.safeDone ? ty-30 : H-56;
+  LabGFX.tube(ctx, [startPt, [W*0.45, 145], [W*0.45, endY], [jx+jw*0.5, endY]], s.suck?'#38BDF8':'');
+
+  s.bubs.forEach(b => {
+    b.y -= 62*dt; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+  });
+  s.bubs = s.bubs.filter(b => b.y > jy + (s.gas/100)*jh + 8);
+
+  if (s.suck) {
+    // Crack lines on hot test tube from cold water suckback!
+    ctx.strokeStyle = '#FDA4AF'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(W*0.27-20, 136); ctx.lineTo(W*0.27-4, 126); ctx.lineTo(W*0.27+14, 146);
+    ctx.moveTo(W*0.27-12, 142); ctx.lineTo(W*0.27-28, 128);
+    ctx.stroke();
+  }
+  if (s.splint > 0) LabGFX.flame(ctx, jx+jw/2, jy+22, 1.35, labTime, '#F59E0B', '#FFFFFF', null);
+  hud.innerHTML = `<div class="hud-pill">${s.method==='kmno4'?'高锰酸钾':s.method==='kclo3'?'氯酸钾+MnO₂':'H₂O₂+MnO₂'}</div><div class="hud-pill">收集 O₂: ${Math.round(s.gas)}%</div>`;
+}
+
+function drawLab07(ctx, W, H, dt, hud) {
+  const s = ST.c7;
+  if (s.mode === 'dye') {
+    setEqHUD('分子不断运动 · 温度越高扩散越快');
+    const lx = W*0.25-44, rx = W*0.75-44, by = 114, bw = 88, bh = H-154;
+    LabGFX.beaker(ctx, lx, by, bw, bh, 0.78, 'rgba(56,189,248,0.28)', labTime);
+    LabGFX.beaker(ctx, rx, by, bw, bh, 0.78, 'rgba(251,146,60,0.22)', labTime);
+    if (s.dropped) {
+      const stepDye = (arr, bx, spd) => {
+        arr.forEach(p => {
+          p.x += p.vx*spd*dt; p.y += p.vy*spd*dt;
+          if (p.x < bx+8) { p.x=bx+8; p.vx=Math.abs(p.vx); }
+          if (p.x > bx+bw-8) { p.x=bx+bw-8; p.vx=-Math.abs(p.vx); }
+          if (p.y < by+bh*0.26) { p.y=by+bh*0.26; p.vy=Math.abs(p.vy); }
+          if (p.y > by+bh-8) { p.y=by+bh-8; p.vy=-Math.abs(p.vy); }
+          ctx.fillStyle = 'rgba(236, 72, 153, 0.42)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+        });
+      };
+      stepDye(s.dyeL, lx, 16);
+      stepDye(s.dyeR, rx, 72);
+    }
+    ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('冷水 10℃', lx+bw/2, H-16); ctx.fillText('热水 75℃', rx+bw/2, H-16);
+    hud.innerHTML = `<div class="hud-pill">左: 10℃ 慢扩散</div><div class="hud-pill">右: 75℃ 极速扩散</div>`;
+  } else if (s.mode === 'nh3') {
+    setEqHUD('NH₃ 分子扩散至 A 杯 → 酚酞变品红');
+    const bigX = W*0.5-128, bigY = 54, bigW = 256, bigH = H-94;
+    const ax = bigX+26, bx = bigX+bigW-92, cy = H-114, cw = 66, ch = 74;
+    const spd = 0.6 + (s.temp/25)*1.2;
+    s.mols.forEach(m => {
+      m.x += m.vx*spd*dt*44; m.y += m.vy*spd*dt*44;
+      if (m.x < bigX+10) { m.x=bigX+10; m.vx=Math.abs(m.vx); }
+      if (m.x > bigX+bigW-10) { m.x=bigX+bigW-10; m.vx=-Math.abs(m.vx); }
+      if (m.y < bigY+12) { m.y=bigY+12; m.vy=Math.abs(m.vy); }
+      if (m.y > H-44) { m.y=H-44; m.vy=-Math.abs(m.vy); }
+      if (m.x > ax && m.x < ax+cw && m.y > cy+16) s.red = Math.min(1, s.red + dt*0.055*spd);
+    });
+    if (s.red > 0.9) markLabDone(6);
+    const rr = Math.round(220+25*s.red), gg = Math.round(235-195*s.red), bb = Math.round(248-110*s.red);
+    LabGFX.beaker(ctx, ax, cy, cw, ch, 0.66, `rgba(${rr},${gg},${bb},${0.28+0.55*s.red})`, labTime, {noTicks:true});
+    LabGFX.beaker(ctx, bx, cy, cw, ch, 0.66, 'rgba(203,213,225,0.34)', labTime, {noTicks:true});
+    // Big inverted glass dome
+    ctx.strokeStyle = 'rgba(226,232,240,0.65)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(bigX, bigY+bigH); ctx.lineTo(bigX, bigY+18);
+    ctx.quadraticCurveTo(bigX, bigY, bigX+18, bigY); ctx.lineTo(bigX+bigW-18, bigY);
+    ctx.quadraticCurveTo(bigX+bigW, bigY, bigX+bigW, bigY+18); ctx.lineTo(bigX+bigW, bigY+bigH); ctx.stroke();
+    if (s.xray) {
+      s.mols.forEach(m => {
+        ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(m.x, m.y, 3.2, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(m.x+2.6, m.y-2, 1.5, 0, Math.PI*2); ctx.arc(m.x-2.6, m.y-2, 1.5, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('A杯: 酚酞溶液', ax+cw/2, H-16); ctx.fillText('B杯: 浓氨水', bx+cw/2, H-16);
+    hud.innerHTML = `<div class="hud-pill">🌡️ ${s.temp}℃ (${spd.toFixed(1)}×)</div><div class="hud-pill">💗 变红: ${Math.round(s.red*100)}%</div>`;
+  } else {
+    setEqHUD('50mL 水 + 50mL 酒精 = 97.6mL < 100mL (分子间有间隔)');
+    if (s.mixed) s.mixP = Math.min(1, s.mixP + dt*1.4);
+    const cx = W*0.36-34, cy = 54, cw = 68, ch = H-94;
+    const vol = s.mixed ? (50 + 47.6*s.mixP) : 50;
+    LabGFX.beaker(ctx, cx, cy, cw, ch, vol/110, s.mixed?'rgba(167,139,250,0.45)':'rgba(56,189,248,0.45)', labTime);
+    const y100 = cy + ch - ch*(100/110);
+    ctx.strokeStyle = '#FBBF24'; ctx.setLineDash([4,3]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx-12, y100); ctx.lineTo(cx+cw+18, y100); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#FCD34D'; ctx.font = 'bold 10.5px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('100mL', cx+cw+4, y100+4);
+    // Magnifying glass molecular gap lens on right!
+    const zx = W*0.74, zy = 170, zr = 52;
+    ctx.fillStyle = 'rgba(7,13,25,0.85)'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(zx, zy, zr, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.arc(zx, zy, zr-3, 0, Math.PI*2); ctx.clip();
+    for (let i=0;i<14;i++) {
+      const a = i*2.39, d = Math.sqrt(i)*12;
+      ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(zx+Math.cos(a+labTime*0.4)*d, zy+Math.sin(a+labTime*0.4)*d, 5, 0, Math.PI*2); ctx.fill();
+      if (s.mixed) {
+        ctx.fillStyle = '#F472B6'; ctx.beginPath(); ctx.arc(zx+Math.cos(a+1.1-labTime*0.3)*(d*0.95), zy+Math.sin(a+1.1-labTime*0.3)*(d*0.95), 8.2, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('微观放大镜', zx, zy+zr+16);
+    hud.innerHTML = `<div class="hud-pill">50mL 水 + 50mL 酒精</div><div class="hud-pill">实测: ${vol.toFixed(1)} mL</div>`;
+  }
+}
+
+/* ================= LAB 08-10 RENDERERS ================= */
+function drawLab08(ctx, W, H, dt, hud) {
+  const s = ST.c8;
+  if (s.mode === 'alum') {
+    setEqHUD('明矾吸附沉降：加速悬浮泥沙颗粒聚沉');
+    const bx = W*0.5-58, by = 88, bw = 116, bh = H-128;
+    if (s.alumAdded) s.settle = Math.min(1, s.settle + dt*0.35);
+    const mudA = 0.62 - s.settle*0.42;
+    LabGFX.beaker(ctx, bx, by, bw, bh, 0.78, `rgba(180, 120, 60, ${mudA})`, labTime);
+    // Settling flocculated silt particles
+    for (let i=0;i<26;i++) {
+      const baseY = by + 44 + (i*7.3) % (bh-54);
+      const py = baseY + (by + bh - 12 - baseY) * s.settle;
+      const px = bx + 12 + (i*29) % (bw-24);
+      ctx.fillStyle = s.alumAdded ? 'rgba(146, 64, 14, 0.85)' : 'rgba(180, 100, 40, 0.75)';
+      ctx.beginPath(); ctx.arc(px, py, s.alumAdded?3.4:2.1, 0, Math.PI*2); ctx.fill();
+    }
+    hud.innerHTML = `<div class="hud-pill">${s.alumAdded?'🧂 已加明矾(絮凝沉降)':'浑浊河水'}</div><div class="hud-pill">上层澄清度: ${Math.round(s.settle*100)}%</div>`;
+  } else if (s.mode === 'filter') {
+    setEqHUD('过滤要点：一贴、二低、三靠 · 玻璃棒作用：引流');
+    LabGFX.retortStand(ctx, W*0.22, H-40, 228, 165, 96);
+    if (s.pouring) {
+      s.filtrProg = Math.min(1, s.filtrProg + dt*0.28);
+      if (Math.random()<0.4) s.drops.push({x:W*0.48, y:214, vy:40});
+    }
+    // Lower catch beaker
+    const outCol = s.torn ? 'rgba(180, 120, 60, 0.55)' : 'rgba(56, 189, 248, 0.42)';
+    LabGFX.beaker(ctx, W*0.48-42, H-120, 84, 80, s.filtrProg*0.72, outCol, labTime);
+    // Glass funnel + folded white filter paper
+    const fx = W*0.48, fy = 138;
+    ctx.fillStyle = 'rgba(248,250,252,0.85)';
+    ctx.beginPath(); ctx.moveTo(fx-34, fy+4); ctx.lineTo(fx+34, fy+4); ctx.lineTo(fx, fy+48); ctx.closePath(); ctx.fill();
+    if (s.pouring) {
+      // Retained brown silt residue on filter paper
+      ctx.fillStyle = 'rgba(146, 64, 14, 0.75)';
+      ctx.beginPath(); ctx.moveTo(fx-20, fy+22); ctx.lineTo(fx+20, fy+22); ctx.lineTo(fx, fy+46); ctx.closePath(); ctx.fill();
+    }
+    if (s.torn) {
+      ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(fx-6, fy+30); ctx.lineTo(fx+5, fy+45); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226,232,240,0.88)'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(fx-38, fy); ctx.lineTo(fx-4, fy+48); ctx.lineTo(fx-4, fy+76);
+    ctx.moveTo(fx+38, fy); ctx.lineTo(fx+4, fy+48); ctx.lineTo(fx+4, fy+72);
+    ctx.stroke();
+
+    // Tilted upper muddy beaker
+    ctx.save(); ctx.translate(fx+64, 78); ctx.rotate(s.pouring ? -0.58 : -0.15);
+    LabGFX.beaker(ctx, -28, -32, 56, 64, Math.max(0.1, 0.75-s.filtrProg*0.65), 'rgba(180,120,60,0.68)', labTime, {noTicks:true});
+    ctx.restore();
+
+    // Glass stirring rod (引流棒靠三层滤纸一侧!)
+    if (s.useRod) {
+      ctx.strokeStyle = 'rgba(226,232,240,0.9)'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(fx+42, 74); ctx.lineTo(fx-12, fy+32); ctx.stroke();
+    }
+    // Pouring muddy stream
+    if (s.pouring && s.filtrProg < 0.98) {
+      ctx.strokeStyle = 'rgba(180,120,60,0.85)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(fx+36, 78); ctx.lineTo(s.useRod ? fx-10 : fx, fy+30); ctx.stroke();
+    }
+    s.drops.forEach(d => {
+      d.vy += 180*dt; d.y += d.vy*dt;
+      ctx.fillStyle = s.torn ? '#B45309' : '#7DD3FC';
+      ctx.beginPath(); ctx.arc(d.x, d.y, 2.8, 0, Math.PI*2); ctx.fill();
+    });
+    s.drops = s.drops.filter(d => d.y < H-46);
+    hud.innerHTML = `<div class="hud-pill">玻璃棒引流: ${s.useRod?'规范 ✓':'未用 ⚠️'}</div><div class="hud-pill">滤液: ${s.torn?'浑浊(滤纸破!)':s.filtrProg>0.2?'清澈透明 ✓':'待过滤'}</div>`;
+  } else if (s.mode === 'carbon') {
+    setEqHUD('活性炭吸附：疏松多孔结构吸附色素与异味（物理变化）');
+    const cx = W*0.5;
+    if (s.carbonOn) s.carbonClr = Math.min(1, s.carbonClr + dt*0.35);
+    // Upper red ink reservoir fills as Red Ink bottle pours in, then drains through carbon bed!
+    LabGFX.beaker(ctx, cx-36, 52, 72, 62, Math.max(0.08, s.carbonTopFill - s.carbonClr*0.65), 'rgba(225, 29, 72, 0.75)', labTime, {noTicks:true});
+    // Activated carbon packed bed
+    ctx.fillStyle = '#0F172A'; ctx.strokeStyle = 'rgba(203,213,225,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx-22, 122, 44, 72, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155';
+    for (let i=0;i<18;i++) { ctx.beginPath(); ctx.arc(cx-12+(i%3)*12, 134+Math.floor(i/3)*10, 3.8, 0, Math.PI*2); ctx.fill(); }
+    if (s.carbonOn && s.carbonClr < 0.98) {
+      ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(cx, 114); ctx.lineTo(cx, 124); ctx.stroke();
+      ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, 194); ctx.lineTo(cx, 224); ctx.stroke();
+    }
+    LabGFX.beaker(ctx, cx-44, H-118, 88, 78, s.carbonClr*0.72, 'rgba(186, 230, 253, 0.35)', labTime);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('活性炭层', cx+56, 162);
+    hud.innerHTML = `<div class="hud-pill">上层: 红墨水</div><div class="hud-pill">滤出: ${s.carbonClr>0.2?'无色透明清水 ✓':'待吸附'}</div>`;
+  } else if (s.mode === 'distill') {
+    setEqHUD('蒸馏：净化程度最高（除去所有可溶性与难溶性杂质）');
+    if (s.distLit) s.distDrop = Math.min(1, s.distDrop + dt*0.22);
+    LabGFX.alcoholLamp(ctx, W*0.24, H-40, s.distLit, labTime, false, 0.85);
+    // Distillation round-bottom flask
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.strokeStyle = 'rgba(226,232,240,0.82)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W*0.24, 178, 34, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(56,189,248,0.48)';
+    ctx.beginPath(); ctx.arc(W*0.24, 178, 31, 0.2, Math.PI-0.2); ctx.fill();
+    ctx.strokeRect(W*0.24-9, 108, 18, 38);
+    // Boiling stones (沸石)
+    ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(W*0.24-6, 202, 3, 0, Math.PI*2); ctx.arc(W*0.24+5, 204, 3, 0, Math.PI*2); ctx.fill();
+    // Sloped Liebig Condenser jacket
+    ctx.save(); ctx.translate(W*0.52, 152); ctx.rotate(0.42);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.strokeStyle = 'rgba(148,163,184,0.85)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(-58, -11, 116, 22, 5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-76, 0); ctx.lineTo(76, 0); ctx.stroke();
+    ctx.restore();
+    // Receiving conical flask
+    LabGFX.flask(ctx, W*0.79, H-132, 72, 92, s.distDrop*0.65, 'rgba(186,230,253,0.48)', labTime);
+    if (s.distLit) {
+      const dy = 186 + (labTime*90)%60;
+      ctx.fillStyle = '#7DD3FC'; ctx.beginPath(); ctx.arc(W*0.79, dy, 2.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('冷凝管(下进上出)', W*0.52, 124); ctx.fillText('纯净蒸馏水', W*0.79, H-16);
+    hud.innerHTML = `<div class="hud-pill">${s.distLit?'🔥 100℃ 汽化冷凝中':'未加热'}</div><div class="hud-pill">蒸馏水: ${Math.round(s.distDrop*50)} mL</div>`;
+  } else {
+    setEqHUD('肥皂水鉴别：软水泡沫多浮渣少 · 硬水泡沫少浮渣多');
+    const lx = W*0.27-44, rx = W*0.73-44, by = 104, bw = 88, bh = H-144;
+    LabGFX.beaker(ctx, lx, by, bw, bh, 0.62, 'rgba(56,189,248,0.42)', labTime);
+    LabGFX.beaker(ctx, rx, by, bw, bh, 0.62, 'rgba(148,163,184,0.42)', labTime);
+    if (s.soapShaken) {
+      // Soft water: rich white foam bubbles on top!
+      ctx.fillStyle = 'rgba(248,250,252,0.88)';
+      for (let i=0;i<16;i++) { ctx.beginPath(); ctx.arc(lx+12+(i*17)%(bw-24), by+bh*0.36-(i%4)*7, 5+i%3, 0, Math.PI*2); ctx.fill(); }
+      // Hard water: gray curdy scum flakes floating!
+      ctx.fillStyle = 'rgba(203,213,225,0.75)';
+      for (let i=0;i<14;i++) { ctx.beginPath(); ctx.roundRect(rx+12+(i*19)%(bw-26), by+bh*0.42+(i%5)*14, 7, 4, 2); ctx.fill(); }
+    }
+    ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('软水 (泡沫多)', lx+bw/2, H-16); ctx.fillText('硬水 (浮渣多)', rx+bw/2, H-16);
+    hud.innerHTML = `<div class="hud-pill">鉴别试剂: 肥皂水</div><div class="hud-pill">${s.soapShaken?'✅ 现象差异显著':'点击振荡'}</div>`;
+  }
+}
+
+function drawLab09(ctx, W, H, dt, hud) {
+  const s = ST.c9;
+  if (s.mode === 'elec') {
+    setEqHUD('2H₂O —通电→ 2H₂↑ + O₂↑ (正氧负氢，氢二氧一)');
+    const rate = s.na2so4 ? (s.volt/12) : (s.volt/12)*0.04;
+    if (rate > 0.01 && s.h2 < 40) {
+      const prev = s.h2; s.h2 = Math.min(40, s.h2 + dt*5.5*rate); s.o2 = s.h2/2;
+      if (prev < 8 && s.h2 >= 8) { renderControls(); setStatus('⚡ 气体已充足！点击下方用木条分别检验负极(H₂)与正极(O₂)！'); }
+      if (Math.random() < 0.65*rate) {
+        s.bubs.push({x:W*0.33+(Math.random()-0.5)*14, y:H-82, r:2+Math.random()*2.5});
+        if (Math.random()<0.5) s.bubs.push({x:W*0.67+(Math.random()-0.5)*14, y:H-82, r:2+Math.random()*2.5});
+      }
+    }
+    if (s.tH2 > 0) s.tH2 = Math.max(0, s.tH2-dt);
+    if (s.tO2 > 0) s.tO2 = Math.max(0, s.tO2-dt);
+
+    // Tank + Hoffman graduated tubes
+    LabGFX.beaker(ctx, W*0.14, H-134, W*0.72, 94, 0.8, 'rgba(56,189,248,0.34)', labTime, {noTicks:true});
+    const tw = 48, th = 166, ty = 58, lx = W*0.33-tw/2, rx = W*0.67-tw/2;
+    const drawTube = (x, vol, lbl, col, tTest, isH2) => {
+      const gh = (vol/44)*(th-18);
+      ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fillRect(x+2, ty+10+gh, tw-4, th-12-gh);
+      ctx.fillStyle = isH2 ? 'rgba(251,191,36,0.16)' : 'rgba(52,211,153,0.16)'; ctx.fillRect(x+2, ty+8, tw-4, gh+2);
+      ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(x, ty+th); ctx.lineTo(x, ty+14); ctx.arc(x+tw/2, ty+14, tw/2, Math.PI, 0); ctx.lineTo(x+tw, ty+th); ctx.stroke();
+      // Platinum electrode + wire
+      ctx.fillStyle = '#CBD5E1'; ctx.fillRect(x+tw/2-2.5, H-90, 5, 48);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x+2, H-32, tw-4, 20, 6); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, x+tw/2, H-18);
+      if (tTest > 0) LabGFX.flame(ctx, x+tw/2, ty-2, isH2?1.2:1.4, labTime, isH2?'#38BDF8':'#F59E0B', '#FFFFFF', null);
+    };
+    drawTube(lx, s.h2, '负极 H₂', '#0284C7', s.tH2, true);
+    drawTube(rx, s.o2, '正极 O₂', '#E11D48', s.tO2, false);
+
+    s.bubs.forEach(b => {
+      b.y -= 68*dt; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    });
+    s.bubs = s.bubs.filter(b => b.y > ty+22);
+
+    if (s.micro) {
+      ctx.fillStyle = 'rgba(7,13,25,0.86)'; ctx.beginPath(); ctx.roundRect(W*0.5-68, 100, 136, 74, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.stroke();
+      ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 10.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('2H₂O → 2H₂ + O₂', W*0.5, 118);
+      const p = (Math.sin(labTime*2.6)+1)/2;
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.arc(W*0.5-24-p*20, 140, 4, 0, Math.PI*2); ctx.arc(W*0.5-16-p*20, 140, 4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W*0.5-24-p*20, 155, 4, 0, Math.PI*2); ctx.arc(W*0.5-16-p*20, 155, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.arc(W*0.5+18+p*20, 148, 6.5, 0, Math.PI*2); ctx.arc(W*0.5+30+p*20, 148, 6.5, 0, Math.PI*2); ctx.fill();
+    }
+    // DC Power Supply Box & color-coded electrode leads on bottom bench!
+    const px = W*0.5, py = H-36;
+    ctx.fillStyle = '#1E293B'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(px-36, py, 72, 26, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#34D399'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`DC ${s.volt}V`, px, py+17);
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(lx+tw/2, H-42); ctx.quadraticCurveTo(lx+tw/2, py+13, px-36, py+13); ctx.stroke();
+    ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(rx+tw/2, H-42); ctx.quadraticCurveTo(rx+tw/2, py+13, px+36, py+13); ctx.stroke();
+    hud.innerHTML = `<div class="hud-pill">负极 H₂: ${s.h2.toFixed(1)} mL</div><div class="hud-pill">正极 O₂: ${s.o2.toFixed(1)} mL (2:1)</div>`;
+  } else {
+    // H2 Purity Test & Burning (pale blue flame + water mist on cold beaker)
+    setEqHUD('2H₂ + O₂ —点燃→ 2H₂O (点燃前必须验纯！)');
+    if (s.h2Flame > 0) s.h2Dew = Math.min(1, s.h2Dew + dt*0.45);
+    // H2 jet nozzle burning on right + cold dry beaker above
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(W*0.24, H-40); ctx.lineTo(W*0.24, H-115); ctx.lineTo(W*0.5, H-115); ctx.lineTo(W*0.5, H-148); ctx.stroke();
+    if (s.h2Flame > 0 && s.h2Pure) {
+      LabGFX.flame(ctx, W*0.5, H-148, 1.35, labTime, '#0EA5E9', '#BAE6FD', '#FFFFFF');
+      LabGFX.gasJar(ctx, W*0.5-50, 56, 100, 118, 0, '', `rgba(186,230,253,${s.h2Dew*0.35})`, false, true);
+      if (s.h2Dew > 0.2) {
+        ctx.fillStyle = 'rgba(186,230,253,0.82)';
+        for (let i=0;i<12;i++) { ctx.beginPath(); ctx.arc(W*0.5-34+(i%4)*22, 82+Math.floor(i/4)*22, 2.5, 0, Math.PI*2); ctx.fill(); }
+      }
+    } else if (s.h2Tested && !s.h2Pure) {
+      const r = 45 + Math.sin(labTime*28)*14;
+      const g = ctx.createRadialGradient(W*0.5, H-150, 4, W*0.5, H-150, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, 'rgba(251,146,60,0.8)'); g.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W*0.5, H-150, r, 0, Math.PI*2); ctx.fill();
+    }
+    hud.innerHTML = `<div class="hud-pill">气体: ${s.h2Pure?'纯净 H₂':'混空气(不纯 ⚠️)'}</div><div class="hud-pill">${s.h2Dew>0.3?'💧 烧杯内壁有水珠':'验纯后点燃'}</div>`;
+  }
+}
+
+function drawLab10(ctx, W, H, dt, hud) {
+  const s = ST.c10;
+  const cx = W*0.5, panY = H-84;
+  if (s.started) s.prog = Math.min(1, s.prog + dt*0.38);
+
+  if (s.mode === 'fe_cu') {
+    setEqHUD('Fe + CuSO₄ = FeSO₄ + Cu (质量总和完全不变)');
+    s.mass = 128.40;
+    LabGFX.balance(ctx, cx, H-40, s.mass, 158);
+    // Blue CuSO4 -> Pale Green FeSO4!
+    const r = Math.round(14 + 40*s.prog), g = Math.round(165 + 45*s.prog), b = Math.round(233 - 100*s.prog);
+    LabGFX.flask(ctx, cx, panY-118, 96, 118, 0.56, `rgba(${r},${g},${b},0.58)`, labTime);
+    // Iron nail turning purple-red copper!
+    ctx.save(); ctx.translate(cx+4, panY-46); ctx.rotate(0.32);
+    ctx.fillStyle = '#CBD5E1'; ctx.fillRect(-3.5, -42, 7, 42);
+    ctx.fillStyle = `rgb(${Math.round(203-20*s.prog)}, ${Math.round(213-135*s.prog)}, ${Math.round(225-170*s.prog)})`;
+    ctx.fillRect(-4, -10, 8, 42); // submerged copper-coated section
+    ctx.restore();
+    if (s.prog >= 0.95) markLabDone(9);
+    hud.innerHTML = `<div class="hud-pill">⚖️ 电子天平: 128.40 g (恒定)</div><div class="hud-pill">${s.prog>0.4?'铁钉变紫红 · 溶液变浅绿':'等待反应'}</div>`;
+  } else if (s.mode === 'p_ball') {
+    setEqHUD('4P + 5O₂ —点燃→ 2P₂O₅ (密闭气球·质量守恒)');
+    s.mass = 142.80;
+    const inflate = s.started ? (s.prog < 0.55 ? s.prog*1.8 : Math.max(-0.22, 1 - (s.prog-0.55)*2.7)) : 0;
+    LabGFX.balance(ctx, cx, H-40, s.mass, 158);
+    LabGFX.flask(ctx, cx, panY-112, 92, 112, 0.08, 'rgba(217,119,6,0.45)', labTime);
+    // Balloon on top of glass tube!
+    const br = Math.max(11, 18 + inflate*22);
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath(); ctx.ellipse(cx, panY-122-br*0.7, br*0.85, br, 0, 0, Math.PI*2); ctx.fill();
+    if (s.started && s.prog < 0.55) {
+      LabGFX.flame(ctx, cx, panY-14, 0.95, labTime, '#FACC15', '#FFFFFF', null);
+      if (Math.random()<0.6) s.smoke.push({x:cx+(Math.random()-0.5)*22, y:panY-26, r:8+Math.random()*9, a:0.6});
+    }
+    s.smoke.forEach(p => { p.y -= 18*dt; p.a -= dt*0.25; ctx.fillStyle=`rgba(241,245,249,${p.a})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+    s.smoke = s.smoke.filter(p => p.a > 0.02);
+    if (s.prog >= 0.95) markLabDone(9);
+    hud.innerHTML = `<div class="hud-pill">⚖️ 示数: 142.80 g (恒定)</div><div class="hud-pill">🎈 气球: ${inflate>0.2?'受热膨胀':inflate<-0.05?'冷却瘪缩':'缓冲压强'}</div>`;
+  } else if (s.mode === 'na2co3') {
+    setEqHUD('Na₂CO₃ + 2HCl = 2NaCl + H₂O + CO₂↑');
+    s.mass = s.sealed ? 115.20 : (115.20 - s.prog*2.30);
+    LabGFX.balance(ctx, cx, H-40, s.mass, 158);
+    if (s.sealed) {
+      if (s.started) s.tipP = Math.min(1, s.tipP + dt*1.4);
+      LabGFX.flask(ctx, cx, panY-112, 92, 112, 0.14 + s.tipP*0.34, 'rgba(186,230,253,0.44)', labTime);
+      // White Na2CO3 powder at bottom + authentic tilted mini HCl tube inside flask tipping over!
+      ctx.fillStyle = '#F8FAFC'; ctx.fillRect(cx-24, panY-7, 48, 5);
+      LabGFX.testTube(ctx, cx-6 + s.tipP*10, panY-36 + s.tipP*10, 7, 42, -0.35 - s.tipP*1.25, Math.max(0.05, 0.75*(1-s.tipP)), 'rgba(186,230,253,0.65)');
+      const br = 12 + s.prog*26;
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath(); ctx.ellipse(cx, panY-118-br*0.75, br*0.88, br, 0, 0, Math.PI*2); ctx.fill();
+    } else {
+      LabGFX.beaker(ctx, cx-44, panY-92, 88, 92, s.hclFill, 'rgba(186,230,253,0.44)', labTime, {boil:s.started && s.prog<0.9});
+      ctx.fillStyle = '#F8FAFC'; ctx.fillRect(cx-26, panY-8, 52, 6);
+    }
+    if (s.started && s.prog < 0.92 && Math.random()<0.65) {
+      s.bubs.push({x:cx+(Math.random()-0.5)*36, y:panY-14, r:2.5+Math.random()*3});
+    }
+    s.bubs.forEach(b => { b.y -= 75*dt; ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+    s.bubs = s.bubs.filter(b => b.y > (s.sealed ? panY-102 : 42));
+    if (s.prog >= 0.95) markLabDone(9);
+    hud.innerHTML = `<div class="hud-pill">⚖️ ${s.mass.toFixed(2)} g</div><div class="hud-pill">${s.sealed?'🔒 密闭气球 · 质量不变':'🔓 敞口 CO₂逸出 · 示数变小！'}</div>`;
+  } else {
+    setEqHUD('2Mg + O₂ —点燃→ 2MgO (耀眼白光 · 生成白色固体)');
+    s.mass = 82.00 + s.prog * 0.48; // O2 added slightly minus smoke loss demo
+    LabGFX.balance(ctx, cx, H-40, s.mass, 158);
+    // Asbestos wire gauze on pan
+    ctx.fillStyle = '#CBD5E1'; ctx.fillRect(cx-46, panY-8, 92, 6);
+    ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.ellipse(cx, panY-8, 28, 4, 0, 0, Math.PI*2); ctx.fill();
+    // Mg ribbon held by tongs
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx+58, panY-92); ctx.lineTo(cx+8, panY-48); ctx.stroke();
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx+8, panY-48); ctx.lineTo(cx-12, panY-22); ctx.stroke();
+    if (s.started && s.prog < 0.72) {
+      const r = 74 + Math.sin(labTime*30)*12;
+      const g = ctx.createRadialGradient(cx-4, panY-34, 4, cx-4, panY-34, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.45, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx-4, panY-34, r, 0, Math.PI*2); ctx.fill();
+      if (Math.random()<0.55) s.smoke.push({x:cx+(Math.random()-0.5)*16, y:panY-45, r:7+Math.random()*9, a:0.65});
+    }
+    s.smoke.forEach(p => { p.y -= 40*dt; p.a -= dt*0.4; ctx.fillStyle=`rgba(248,250,252,${p.a})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+    s.smoke = s.smoke.filter(p => p.a > 0.02);
+    if (s.prog >= 0.95) markLabDone(9);
+    hud.innerHTML = `<div class="hud-pill">⚖️ ${s.mass.toFixed(2)} g</div><div class="hud-pill">开放体系有O₂参与及白烟逸散</div>`;
+  }
+}
+
+/* ================= LAB 11-16 RENDERERS ================= */
+function drawLab11(ctx, W, H, dt, hud) {
+  const s = ST.c11;
+  if (s.mode === 'c') {
+    setEqHUD('C + 2CuO —高温→ 2Cu + CO₂↑ (网罩集中火焰提高温度)');
+    if (s.lampOn) {
+      s.prog = Math.min(1, s.prog + dt*0.26);
+      if (Math.random()<0.48) s.bubs.push({x:W*0.76+(Math.random()-0.5)*10, y:H-76, r:2.5+Math.random()*2});
+    }
+    LabGFX.retortStand(ctx, W*0.11, H-40, 215, 134, 54);
+    // Solid powder transitions from black CuO (#1E293B) -> glowing metallic copper red (#DC6832)!
+    const cr = Math.round(30 + 190*s.prog), cg = Math.round(41 + 60*s.prog), cb = Math.round(59 - 15*s.prog);
+    LabGFX.testTube(ctx, W*0.29, 136, 15, 118, 1.72, 0, '', `rgb(${cr},${cg},${cb})`);
+    LabGFX.stopper(ctx, W*0.29+58, 139, 26, 22, 14, 1.72);
+    // Alcohol lamp WITH metallic wind/heat mesh (网罩) directly under tube bottom!
+    LabGFX.alcoholLamp(ctx, W*0.18, H-40, s.lampOn, labTime, true, 0.92);
+    // Clarified limewater turning milky white
+    LabGFX.testTube(ctx, W*0.76, H-120, 18, 136, 0, 0.52, `rgba(248,250,252,${0.22+s.prog*0.72})`);
+    LabGFX.tube(ctx, [[W*0.30+65, 144], [W*0.76, 144], [W*0.76, H-68]]);
+    s.bubs.forEach(b => { b.y -= 58*dt; ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+    s.bubs = s.bubs.filter(b => b.y > H-135);
+    if (s.prog >= 0.92) markLabDone(10);
+    hud.innerHTML = `<div class="hud-pill">固体: ${s.prog>0.5?'🔴 紫红色铜(Cu)':'⚫ 黑色 CuO+C'}</div><div class="hud-pill">石灰水浑浊: ${Math.round(s.prog*100)}%</div>`;
+  } else {
+    setEqHUD('CO + CuO —△→ Cu + CO₂ (先通CO排空气 · 尾气点燃防毒)');
+    if (s.boom > 0) s.boom = Math.max(0, s.boom - dt);
+    if (s.lampOn && s.gasFlow) {
+      s.prog = Math.min(1, s.prog + dt*0.28);
+      if (Math.random()<0.48) s.bubs.push({x:W*0.66+(Math.random()-0.5)*10, y:H-76, r:2.5+Math.random()*2});
+    }
+    // Horizontal hard-glass reaction tube
+    ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.roundRect(W*0.16, 126, W*0.36, 26, 4); ctx.stroke();
+    const cr = Math.round(30 + 190*s.prog), cg = Math.round(41 + 60*s.prog), cb = Math.round(59 - 15*s.prog);
+    ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+    ctx.beginPath(); ctx.ellipse(W*0.34, 146, 26, 6, 0, 0, Math.PI*2); ctx.fill();
+    // Main heating lamp
+    LabGFX.alcoholLamp(ctx, W*0.34, H-40, s.lampOn, labTime, false, 0.9);
+    // CO inflow arrow on left
+    if (s.gasFlow) {
+      ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('CO →', W*0.09, 143);
+    }
+    // Limewater wash bottle + Tail-gas combustion alcohol lamp (蓝色CO尾气焰!)
+    LabGFX.testTube(ctx, W*0.66, H-120, 18, 134, 0, 0.5, `rgba(248,250,252,${0.22+s.prog*0.72})`);
+    LabGFX.tube(ctx, [[W*0.52, 139], [W*0.63, 139], [W*0.63, H-68]]);
+    LabGFX.tube(ctx, [[W*0.69, 139], [W*0.69, 108], [W*0.86, 108], [W*0.86, 152]]);
+    LabGFX.alcoholLamp(ctx, W*0.86, H-40, s.tailLamp, labTime, false, 0.78);
+    if (s.tailLamp && s.gasFlow) LabGFX.flame(ctx, W*0.86, 152, 0.95, labTime, '#2563EB', '#60A5FA', '#FFFFFF');
+    if (s.boom > 0) {
+      const g = ctx.createRadialGradient(W*0.34, 139, 4, W*0.34, 139, 68);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, 'rgba(249,115,22,0.85)'); g.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W*0.34, 139, 68, 0, Math.PI*2); ctx.fill();
+    }
+    s.bubs.forEach(b => { b.y -= 55*dt; ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+    s.bubs = s.bubs.filter(b => b.y > H-132);
+    if (s.prog >= 0.92 && s.tailLamp) markLabDone(10);
+    hud.innerHTML = `<div class="hud-pill">${s.gasFlow?'💨 CO气流已通':'未通CO'}</div><div class="hud-pill">尾气灯: ${s.tailLamp?'🔥 安全燃烧':'⚠️ 未点(有毒!)'}</div>`;
+  }
+}
+
+function drawLab12(ctx, W, H, dt, hud) {
+  const s = ST.c12;
+  setEqHUD('CaCO₃ + 2HCl = CaCl₂ + H₂O + CO₂↑ (向上排空气法)');
+  if (s.on) {
+    s.rxnT += dt;
+    const alive = s.reagent==='h2so4' ? s.rxnT < 1.9 : true;
+    if (alive) {
+      const spd = s.reagent==='na2co3' ? 42 : (s.reagent==='h2so4' ? 12 : 24);
+      if (s.tubeLow) s.gas = Math.min(100, s.gas + dt*spd);
+      if (Math.random() < (s.reagent==='na2co3'?0.92:0.52)) {
+        s.bubs.push({x:W*0.26+(Math.random()-0.5)*34, y:H-56, r:s.reagent==='na2co3'?5:3});
+      }
+    }
+  }
+  // Conical flask with marble chunks + dynamically rising acid level
+  const liqLvl = (s.reagent==='na2co3' && s.on) ? Math.min(0.92, s.acidFill + s.rxnT*0.28) : s.acidFill;
+  LabGFX.flask(ctx, W*0.26, 128, 96, H-168, liqLvl, 'rgba(186,230,253,0.44)', labTime);
+  ctx.fillStyle = (s.reagent==='h2so4' && s.rxnT>1.6) ? '#F1F5F9' : '#94A3B8';
+  for (let i=0;i<5;i++) { ctx.beginPath(); ctx.arc(W*0.26-22+i*11, H-48, 5.5, 0, Math.PI*2); ctx.fill(); }
+  LabGFX.stopper(ctx, W*0.26, 122, 30, 24, 12);
+
+  // Thistle funnel (长颈漏斗: 液封 vs 未插液面漏气!) + visible acid stream down funnel stem!
+  const stemBot = s.tubeLow ? H-62 : 185;
+  if (PourFX.active()) {
+    ctx.strokeStyle = 'rgba(186,230,253,0.88)'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(W*0.26, 68); ctx.lineTo(W*0.26, stemBot + 16); ctx.stroke();
+  }
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(W*0.26-14, 62); ctx.lineTo(W*0.26-3, 86); ctx.lineTo(W*0.26-3, stemBot); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W*0.26+14, 62); ctx.lineTo(W*0.26+3, 86); ctx.lineTo(W*0.26+3, stemBot); ctx.stroke();
+  if (!s.tubeLow && s.on) {
+    ctx.fillStyle = '#FDA4AF'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚠️ 气体从漏斗逸出!', W*0.26, 54);
+  }
+
+  // Upward-displacement Gas Jar on right (导管伸至集气瓶底部!)
+  const jx = W*0.62, jy = 122, jw = 96, jh = H-162;
+  LabGFX.gasJar(ctx, jx, jy, jw, jh, 0, '', `rgba(186,230,253,${(s.gas/100)*0.26})`, true);
+  LabGFX.tube(ctx, [[W*0.26+7, 124], [W*0.26+7, 84], [jx+jw*0.5, 84], [jx+jw*0.5, H-50]]);
+
+  // Burning splint at jar MOUTH for fullness check (验满放瓶口!)
+  if (s.testMouth) {
+    ctx.strokeStyle = '#D97706'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(jx+jw+32, jy-18); ctx.lineTo(jx+jw*0.56, jy-6); ctx.stroke();
+    if (!s.splintOut) LabGFX.flame(ctx, jx+jw*0.56, jy-6, 0.88, labTime);
+    else {
+      ctx.fillStyle = 'rgba(203,213,225,0.55)';
+      ctx.beginPath(); ctx.arc(jx+jw*0.56, jy-16-(labTime*18)%22, 5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  s.bubs.forEach(b => { b.y -= 72*dt; ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+  s.bubs = s.bubs.filter(b => b.y > 145);
+  hud.innerHTML = `<div class="hud-pill">液封: ${s.tubeLow?'已插液面下 ✓':'未液封漏气 ⚠️'}</div><div class="hud-pill">收集 CO₂: ${Math.round(s.gas)}%</div>`;
+}
+
+function drawLab13(ctx, W, H, dt, hud) {
+  const s = ST.c13;
+  if (s.mode === 'candle') {
+    setEqHUD('阶梯蜡烛：下层先灭 → CO₂密度比空气大且不支持燃烧');
+    if (s.pour) {
+      s.co2L = Math.min(1, s.co2L + dt*0.28);
+      if (s.co2L > 0.34 && s.lowLit) { s.lowLit = false; sfx('pop'); setStatus('🕯️ 下层蜡烛率先熄灭！CO₂ 密度比空气大沉在底部！'); }
+      if (s.co2L > 0.72 && s.hiLit) { s.hiLit = false; s.pour = false; sfx('pop'); markLabDone(12, '✅ 下层先灭、上层后灭！完美证明 CO₂ 密度大于空气且不助燃！'); }
+    }
+    const bx = W*0.5-82, by = 82, bw = 164, bh = H-122;
+    if (s.fog && s.co2L > 0) {
+      const fh = bh*s.co2L*0.86;
+      const g = ctx.createLinearGradient(0, by+bh-fh, 0, by+bh);
+      g.addColorStop(0, 'rgba(186,230,253,0.08)'); g.addColorStop(1, 'rgba(186,230,253,0.44)');
+      ctx.fillStyle = g; ctx.fillRect(bx+3, by+bh-fh, bw-6, fh-2);
+    }
+    LabGFX.beaker(ctx, bx, by, bw, bh, 0, '', labTime);
+    ctx.fillStyle = '#475569'; ctx.fillRect(bx+20, by+bh-16, 48, 14); ctx.fillRect(bx+88, by+bh-58, 48, 56);
+    ctx.fillStyle = '#F8FAFC'; ctx.fillRect(bx+37, by+bh-50, 14, 34); ctx.fillRect(bx+105, by+bh-92, 14, 34);
+    if (s.lowLit) LabGFX.flame(ctx, bx+44, by+bh-52, 0.85, labTime);
+    if (s.hiLit) LabGFX.flame(ctx, bx+112, by+bh-94, 0.85, labTime);
+    if (s.pour) {
+      ctx.save(); ctx.translate(bx-14, by-6); ctx.rotate(0.76);
+      LabGFX.gasJar(ctx, -24, -52, 48, 72, 0, '', 'rgba(186,230,253,0.22)', false);
+      ctx.restore();
+    }
+    hud.innerHTML = `<div class="hud-pill">下层: ${s.lowLit?'🔥燃':'💨灭'}</div><div class="hud-pill">上层: ${s.hiLit?'🔥燃':'💨灭'}</div>`;
+  } else if (s.mode === 'bottle') {
+    setEqHUD('塑料瓶变瘪：CO₂ 能溶于水导致瓶内压强骤降！');
+    if (s.shake) {
+      s.crush = Math.min(1, s.crush + dt*0.48);
+      s.press = 101 - s.crush*34;
+      if (s.crush >= 0.95) markLabDone(12);
+    }
+    const cx = W*0.5 + (s.shake && s.crush<0.9 ? Math.sin(labTime*42)*6 : 0);
+    const by = 68, bw = 88, bh = H-112;
+    const dent = s.crush * 24;
+    // Soft PET plastic bottle caving inward smoothly!
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx-14, by); ctx.lineTo(cx+14, by);
+    ctx.lineTo(cx+16, by+22); ctx.quadraticCurveTo(cx+bw/2, by+34, cx+bw/2, by+54);
+    ctx.quadraticCurveTo(cx+bw/2 - dent, by+bh*0.58, cx+bw/2, by+bh-14);
+    ctx.quadraticCurveTo(cx+bw/2, by+bh, cx+bw/2-12, by+bh);
+    ctx.lineTo(cx-bw/2+12, by+bh); ctx.quadraticCurveTo(cx-bw/2, by+bh, cx-bw/2, by+bh-14);
+    ctx.quadraticCurveTo(cx-bw/2 + dent, by+bh*0.58, cx-bw/2, by+54);
+    ctx.quadraticCurveTo(cx-bw/2, by+34, cx-16, by+22); ctx.closePath();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = 'rgba(186,230,253,0.14)'; ctx.fillRect(cx-bw/2, by, bw, bh);
+    if (s.bottleFill > 0.01) {
+      const fh = bh * s.bottleFill;
+      ctx.fillStyle = 'rgba(56,189,248,0.52)'; ctx.fillRect(cx-bw/2, by+bh-fh, bw, fh);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 2.2; ctx.stroke();
+    // Bottle cap snaps onto neck AFTER water finishes pouring!
+    if (s.capped) {
+      ctx.fillStyle = '#0284C7'; ctx.beginPath(); ctx.roundRect(cx-17, by-10, 34, 12, 3); ctx.fill();
+    } else {
+      ctx.fillStyle = '#0284C7'; ctx.beginPath(); ctx.roundRect(cx+58, H-52, 32, 12, 3); ctx.fill();
+    }
+    ctx.restore();
+    hud.innerHTML = `<div class="hud-pill">瓶内气压: ${Math.round(s.press)} kPa</div><div class="hud-pill">变瘪程度: ${Math.round(s.crush*100)}%</div>`;
+  } else {
+    setEqHUD('CO₂ + H₂O = H₂CO₃ (变红) · H₂CO₃ —△→ H₂O + CO₂↑ (复紫)');
+    const target = (s.wet && s.inCO2) ? 1 : 0;
+    s.red += (target - s.red) * Math.min(1, dt*3.2);
+    const cx = W*0.5, cy = H*0.48;
+    if (s.inCO2) LabGFX.gasJar(ctx, cx-66, 56, 132, H-98, 0, '', 'rgba(186,230,253,0.12)', false);
+    ctx.strokeStyle = '#22C55E'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, cy+16); ctx.lineTo(cx, H-44); ctx.stroke();
+    const pr = Math.round(147+(225-147)*s.red), pg = Math.round(51+(29-51)*s.red), pb = Math.round(234+(72-234)*s.red);
+    ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
+    for (let i=0;i<6;i++) {
+      const a = i*Math.PI/3 + Math.sin(labTime*2)*0.04;
+      ctx.beginPath(); ctx.ellipse(cx+Math.cos(a)*26, cy+Math.sin(a)*26, 20, 12, a, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI*2); ctx.fill();
+    if (s.wet) {
+      ctx.fillStyle = '#38BDF8';
+      for (let i=0;i<5;i++) { ctx.beginPath(); ctx.arc(cx-24+i*12, cy+14+(i%2)*10, 2.6, 0, Math.PI*2); ctx.fill(); }
+    }
+    if (s.heat) LabGFX.flame(ctx, cx+68, cy+52, 0.95, labTime);
+    hud.innerHTML = `<div class="hud-pill">${s.wet?'💧湿润':'干燥'} · ${s.inCO2?'CO₂瓶内':'空气中'}</div><div class="hud-pill">${s.red>0.5?'❤️ 鲜红(H₂CO₃)':'💜 紫色石蕊'}</div>`;
+  }
+}
+
+function drawLab14(ctx, W, H, dt, hud) {
+  const s = ST.c14;
+  setEqHUD('燃烧三条件：可燃物 + 接触O₂ + 温度达着火点');
+  const bx = W*0.5-98, by = 122, bw = 196, bh = H-162;
+  const wr = Math.round(56 + ((s.temp-20)/70)*185), wb = Math.round(248 - ((s.temp-20)/70)*140);
+  LabGFX.beaker(ctx, bx, by, bw, bh, 0.84, `rgba(${wr},130,${wb},0.44)`, labTime);
+  LabGFX.thermometer(ctx, bx-18, by+12, 130, s.temp, 20, 90);
+
+  // Gleaming Copper Sheet (导热铜片)
+  const cg = ctx.createLinearGradient(bx-14, by-10, bx+bw+14, by);
+  cg.addColorStop(0, '#B45309'); cg.addColorStop(0.5, '#F59E0B'); cg.addColorStop(1, '#92400E');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(bx-14, by-10, bw+28, 10, 4); ctx.fill();
+
+  const wpx = bx+42, wpy = by-15, rpx = bx+bw-42, rpy = by-15, subX = bx+bw*0.5, subY = by+bh-14;
+  // White P on copper (40°C)
+  ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(wpx, wpy, 7.5, 0, Math.PI*2); ctx.fill();
+  if (s.cuWhite) {
+    LabGFX.flame(ctx, wpx, wpy-2, 1.3, labTime, '#F97316', '#FFFFFF', null);
+    if (Math.random()<0.55) s.smoke.push({x:wpx+(Math.random()-0.5)*12, y:wpy-30, r:8+Math.random()*10, a:0.7});
+  }
+  // Red P on copper (240°C)
+  ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(rpx, rpy, 7.5, 0, Math.PI*2); ctx.fill();
+  // Submerged white P
+  ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(subX, subY, 8.5, 0, Math.PI*2); ctx.fill();
+
+  if (s.o2Pipe) {
+    LabGFX.tube(ctx, [[subX+26, 42], [subX+26, subY-4], [subX+9, subY-4]]);
+    if (Math.random()<0.65) s.bubs.push({x:subX+(Math.random()-0.5)*10, y:subY-8, r:3+Math.random()*2.5});
+  }
+  if (s.subWhite) LabGFX.flame(ctx, subX, subY-4, 1.15, labTime, '#FB923C', '#FEF08A', null);
+
+  s.smoke.forEach(p => { p.y -= 36*dt; p.a -= dt*0.42; ctx.fillStyle=`rgba(241,245,249,${p.a})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+  s.smoke = s.smoke.filter(p => p.a > 0.02);
+  s.bubs.forEach(b => { b.y -= 74*dt; ctx.strokeStyle='rgba(255,255,255,0.88)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+  s.bubs = s.bubs.filter(b => b.y > by+20);
+
+  ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#FEF08A'; ctx.fillText('白磷(40℃)', wpx, by-38);
+  ctx.fillStyle = '#FCA5A5'; ctx.fillText('红磷(240℃)', rpx, by-38);
+  ctx.fillStyle = '#E2E8F0'; ctx.fillText('水中白磷', subX, H-16);
+  hud.innerHTML = `<div class="hud-pill">🌡️ 水温: ${s.temp}℃</div><div class="hud-pill">水中白磷: ${s.subWhite?'🔥 水火相容!':s.temp>=40?'缺氧气':'未达40℃'}</div>`;
+}
+
+function drawLab15(ctx, W, H, dt, hud) {
+  const s = ST.c15;
+  if (s.mode === 'dust') {
+    setEqHUD('面粉粉尘爆炸：可燃粉尘在有限空间内急剧燃烧！');
+    const cx = W*0.5, cy = H-42, cw = 122, ch = 152;
+    if (s.flash > 0) s.flash = Math.max(0, s.flash - dt*2.2);
+    if (s.exploded) {
+      s.lidVy += 320*dt; s.lidY = Math.min(0, s.lidY + s.lidVy*dt);
+    }
+    // Cutaway metal canister
+    const cg = ctx.createLinearGradient(cx-cw/2, 0, cx+cw/2, 0);
+    cg.addColorStop(0, '#475569'); cg.addColorStop(0.5, '#1E293B'); cg.addColorStop(1, '#334155');
+    ctx.fillStyle = cg; ctx.fillRect(cx-cw/2, cy-ch, cw, ch);
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.5; ctx.strokeRect(cx-cw/2, cy-ch, cw, ch);
+
+    // Flying metallic canister lid!
+    ctx.fillStyle = '#CBD5E1';
+    ctx.beginPath(); ctx.roundRect(cx-cw/2-6, cy-ch-12 + s.lidY, cw+12, 12, 3); ctx.fill();
+
+    // Small candle inside left & dry flour mound inside right
+    ctx.fillStyle = '#F8FAFC'; ctx.fillRect(cx-34, cy-46, 12, 44);
+    if (!s.exploded) LabGFX.flame(ctx, cx-28, cy-48, 0.85, labTime);
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath(); ctx.moveTo(cx+4, cy-2); ctx.quadraticCurveTo(cx+26, cy-34, cx+48, cy-2); ctx.fill();
+
+    // Rubber squeeze bulb (鼓气球) on right
+    LabGFX.tube(ctx, [[cx+26, cy-12], [cx+26, cy+8], [cx+92, cy+8], [cx+92, cy-24]]);
+    ctx.fillStyle = '#E11D48';
+    ctx.beginPath(); ctx.ellipse(cx+92, cy-42, 16, 22, 0, 0, Math.PI*2); ctx.fill();
+
+    // Swirling flour cloud + Explosion shockwave!
+    s.dustP.forEach(p => {
+      p.x += p.vx*dt; p.y += p.vy*dt; p.a -= dt*0.45;
+      ctx.fillStyle = `rgba(254, 243, 199, ${Math.max(0,p.a)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    });
+    s.dustP = s.dustP.filter(p => p.a > 0.02);
+
+    if (s.flash > 0) {
+      const r = 145*(1.2 - s.flash*0.3);
+      const g = ctx.createRadialGradient(cx, cy-ch*0.6, 8, cx, cy-ch*0.6, r);
+      g.addColorStop(0, `rgba(255,255,255,${s.flash})`);
+      g.addColorStop(0.4, `rgba(251,146,60,${s.flash*0.85})`);
+      g.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy-ch*0.6, r, 0, Math.PI*2); ctx.fill();
+    }
+    hud.innerHTML = `<div class="hud-pill">面粉罐 + 燃着蜡烛</div><div class="hud-pill">${s.exploded?'💥 轰然爆燃 · 铁盖冲飞!':'按下鼓气球吹起面粉'}</div>`;
+  } else {
+    setEqHUD('灭火对比：②倒扣烧杯隔绝O₂ · ③碳酸钠+盐酸生CO₂熄灭');
+    const xs = [W*0.20, W*0.50, W*0.80];
+    xs.forEach((x, i) => {
+      LabGFX.beaker(ctx, x-36, H-132, 72, 92, i===2 ? s.fizzFill : 0, 'rgba(186,230,253,0.5)', labTime, {noTicks:true, boil:i===2&&s.fizz3});
+      if (i === 2) { ctx.fillStyle = '#F8FAFC'; ctx.fillRect(x-28, H-46, 56, 5); }
+      ctx.fillStyle = '#F8FAFC'; ctx.fillRect(x-6, H-78, 12, 34);
+      if (s.candles[i] > 0.1) LabGFX.flame(ctx, x, H-80, 0.8*s.candles[i], labTime);
+      ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(['① 对照组','② 盖大烧杯','③ 加酸生CO₂'][i], x, H-16);
+    });
+    if (s.cov2) {
+      s.candles[1] = Math.max(0, s.candles[1] - dt*0.45);
+      LabGFX.gasJar(ctx, xs[1]-46, H-166, 92, 124, 0, '', 'rgba(148,163,184,0.1)', false, true);
+    }
+    if (s.fizz3) s.candles[2] = Math.max(0, s.candles[2] - dt*0.8);
+    hud.innerHTML = `<div class="hud-pill">① ${s.candles[0]>0?'燃':'灭'} · ② ${s.candles[1]>0.1?'燃':'灭'} · ③ ${s.candles[2]>0.1?'燃':'灭'}</div><div class="hud-pill">控制变量法</div>`;
+  }
+}
+
+function drawLab16(ctx, W, H, dt, hud) {
+  const s = ST.c16;
+  const isCao = s.mode === 'cao';
+  setEqHUD(isCao ? 'CaO + H₂O = Ca(OH)₂ (剧烈放热 · 水面沸腾)' : 'Mg + 2HCl = MgCl₂ + H₂↑ (剧烈放热并冒泡)');
+  const maxT = isCao ? 88 : 74;
+  if (s.started) {
+    s.temp = Math.min(maxT, s.temp + dt*22);
+    if (Math.random()<0.3) { s.hist.push(s.temp); if (s.hist.length > 60) s.hist.shift(); }
+    if (isCao && s.temp > 62 && Math.random()<0.45) s.steam.push({x:W*0.28+(Math.random()-0.5)*16, y:122, r:6+Math.random()*9, a:0.6});
+    if (!isCao && Math.random()<0.65) s.bubs.push({x:W*0.28+(Math.random()-0.5)*14, y:H-76, r:2.5+Math.random()*3});
+    if (s.temp > maxT - 3) markLabDone(15);
+  }
+  // Left reaction test tube (fills dynamically as H2O / HCl pours in!) + thermometer
+  LabGFX.testTube(ctx, W*0.28, H-128, 22, 162, 0, s.liqFill, isCao?'rgba(248,250,252,0.58)':'rgba(186,230,253,0.46)', isCao?'#F1F5F9':'#CBD5E1');
+  LabGFX.thermometer(ctx, W*0.28+6, 62, 166, s.temp, 20, 100);
+  s.steam.forEach(p => { p.y -= 36*dt; p.a -= dt*0.4; ctx.fillStyle=`rgba(241,245,249,${p.a})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+  s.steam = s.steam.filter(p => p.a > 0.02);
+  s.bubs.forEach(b => { b.y -= 72*dt; ctx.strokeStyle='rgba(255,255,255,0.88)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); });
+  s.bubs = s.bubs.filter(b => b.y > H-155);
+
+  // Live Digital Temperature Oscilloscope Chart on right with gridlines!
+  const gx = W*0.48, gy = 76, gw = W*0.46, gh = 165;
+  ctx.fillStyle = 'rgba(7,13,25,0.84)'; ctx.strokeStyle = 'rgba(56,189,248,0.38)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+  ctx.fillText('实时温度曲线 (℃)', gx+10, gy+18);
+  [40, 60, 80].forEach(tVal => {
+    const ty = gy + gh - 14 - ((tVal - 20) / 80) * (gh - 36);
+    ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx+8, ty); ctx.lineTo(gx+gw-8, ty); ctx.stroke();
+    ctx.fillStyle = '#64748B'; ctx.font = '9px monospace'; ctx.fillText(tVal+'°', gx+8, ty-2);
+  });
+  ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 2.6; ctx.beginPath();
+  s.hist.forEach((v, i) => {
+    const px = gx + 10 + (i / 59) * (gw - 20);
+    const py = gy + gh - 14 - ((v - 20) / 80) * (gh - 36);
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  });
+  ctx.stroke();
+  hud.innerHTML = `<div class="hud-pill">🌡️ 实时温度: ${s.temp.toFixed(1)} ℃</div><div class="hud-pill">ΔT = +${(s.temp-25).toFixed(1)} ℃ (放热)</div>`;
+}
+
+/* ================= CONTROLS & ACTION DISPATCHER FOR ALL 16 LABS ================= */
+function renderControls() {
+  const deck = document.getElementById('ctrlDeck');
+  if (curLab === 0) {
+    const s = ST.c1;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='boil'?'sel':''}" onclick="act01('m','boil')">沸水凝结</button>
+        <button class="btn ${s.mode==='crush'?'sel':''}" onclick="act01('m','crush')">胆矾研碎</button>
+        <button class="btn ${s.mode==='precip'?'sel':''}" onclick="act01('m','precip')">蓝色沉淀</button>
+        <button class="btn ${s.mode==='lime'?'sel':''}" onclick="act01('m','lime')">石灰石+酸</button>
+      </div>
+      <div class="ctrl-row">
+        ${s.mode==='boil'?`<button class="btn hot" onclick="act01('boil')">${s.lit?'熄灭酒精灯':'🔥 点燃加热'}</button>`:''}
+        ${s.mode==='crush'?`<button class="btn pri" onclick="act01('crush')">🔨 用研杵研磨 (${Math.round(s.crush*100)}%)</button>`:''}
+        ${s.mode==='precip'?`<button class="btn pri" onclick="act01('drop')">💧 滴加 NaOH 溶液</button>`:''}
+        ${s.mode==='lime'?`<button class="btn ok" onclick="act01('hcl')">🧪 倒入稀盐酸</button>`:''}
+        <button class="btn" onclick="act01('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 1) {
+    const s = ST.c2;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.splintIn?'sel':''}" onclick="act02('splint')" ${!s.lit?'disabled':''}>🪵 放火柴梗测温</button>
+        <button class="btn ${s.beakerOver?'sel':''}" onclick="act02('beaker')">🥛 罩干冷烧杯</button>
+        ${s.beakerOver?`<button class="btn pri" onclick="act02('lime')">🧪 倒石灰水</button>`:''}
+      </div>
+      <div class="ctrl-row">
+        <button class="btn amb" onclick="act02('blow')" ${!s.lit?'disabled':''}>💨 吹灭看白烟</button>
+        <button class="btn hot" onclick="act02('relit')" ${s.lit?'disabled':''}>🔥 火柴点白烟复燃</button>
+        <button class="btn" onclick="act02('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 2) {
+    const s = ST.c3;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='breath'?'sel':''}" onclick="act03('m','breath')">🫁 吸入vs呼出气体</button>
+        <button class="btn ${s.mode==='seal'?'sel':''}" onclick="act03('m','seal')">✋ 手捂查气密性</button>
+      </div>
+      ${s.mode==='breath'?`
+      <div class="ctrl-row">
+        <button class="btn pri" onclick="act03('t','lime')">💧 滴澄清石灰水</button>
+        <button class="btn hot" onclick="act03('t','splint')">🔥 伸燃着木条</button>
+        <button class="btn ok" onclick="act03('t','fog')">😮‍💨 对玻璃片哈气</button>
+      </div>`:`
+      <div class="ctrl-row">
+        <button class="btn hot" onclick="act03('hand',true)">✋ 双手紧握试管</button>
+        <button class="btn pri" onclick="act03('hand',false)">🖐️ 松开看水柱</button>
+      </div>`}`;
+  } else if (curLab === 3) {
+    const s = ST.c4;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn hot" onclick="act04('go')" ${s.phase!=='ready'?'disabled':''}>🔥 点燃红磷</button>
+        <button class="btn pri" onclick="act04('cool')" ${s.phase!=='cool'||s.temp<=26?'disabled':''}>❄️ 冷却至室温</button>
+        <button class="btn ok" onclick="act04('open')" ${s.phase!=='cool'?'disabled':''}>🔓 打开止水夹</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="chip-toggle ${s.errP?'on-red':''}" onclick="act04('err','errP')">红磷不足</button>
+        <button class="chip-toggle ${s.errLeak?'on-red':''}" onclick="act04('err','errLeak')">装置漏气</button>
+        <button class="chip-toggle ${s.errC?'on-red':''}" onclick="act04('err','errC')">换成木炭</button>
+        <button class="chip-toggle" onclick="act04('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 4) {
+    const s = ST.c5;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.sample==='fe'?'sel':''}" onclick="act05('s','fe')">🔩 细铁丝</button>
+        <button class="btn ${s.sample==='s'?'sel':''}" onclick="act05('s','s')">🟡 硫粉</button>
+        <button class="btn ${s.sample==='c'?'sel':''}" onclick="act05('s','c')">⚫ 木炭</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="chip-toggle ${s.pureO2?'on-ok':''}" onclick="act05('env')">${s.pureO2?'💨 纯氧 100%':'💨 空气 21%'}</button>
+        <button class="chip-toggle ${s.waterBot?'on-ok':'on-red'}" onclick="act05('wat')">💧 瓶底水/沙:${s.waterBot?'有':'无⚠️'}</button>
+        <button class="btn hot" onclick="act05('go')">🔥 点燃伸入</button>
+        ${s.sample==='c'&&s.burning?`<button class="btn pri" onclick="act05('lime')">🥛 倒石灰水</button>`:''}
+      </div>`;
+  } else if (curLab === 5) {
+    const s = ST.c6;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.method==='kmno4'?'sel':''}" onclick="act06('m','kmno4')">高锰酸钾</button>
+        <button class="btn ${s.method==='kclo3'?'sel':''}" onclick="act06('m','kclo3')">氯酸钾+MnO₂</button>
+        <button class="btn ${s.method==='h2o2'?'sel':''}" onclick="act06('m','h2o2')">H₂O₂+MnO₂</button>
+      </div>
+      <div class="ctrl-row">
+        ${s.method==='kmno4'?`<button class="chip-toggle ${s.cotton?'on-ok':'on-red'}" onclick="act06('cot')">棉花团:${s.cotton?'有':'无⚠️'}</button>`:''}
+        <button class="btn hot" onclick="act06('go')" ${s.on||s.gas>=100?'disabled':''}>🔥 开始制氧</button>
+        <button class="btn pri" onclick="act06('test')" ${s.gas<65?'disabled':''}>🪵 带火星木条检验</button>
+      </div>
+      ${s.method!=='h2o2'&&s.gas>=85&&!s.suck&&!s.safeDone?`
+      <div class="ctrl-row">
+        <button class="btn ok" onclick="act06('end','tube')">✅ 先移导管再灭灯</button>
+        <button class="btn hot" onclick="act06('end','lamp')">❌ 先熄灭酒精灯</button>
+      </div>`:`<div class="ctrl-row"><button class="btn" onclick="act06('rst')">🔄 重置装置</button></div>`}`;
+  } else if (curLab === 6) {
+    const s = ST.c7;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='dye'?'sel':''}" onclick="act07('m','dye')">品红冷热水</button>
+        <button class="btn ${s.mode==='nh3'?'sel':''}" onclick="act07('m','nh3')">浓氨水+酚酞</button>
+        <button class="btn ${s.mode==='mix'?'sel':''}" onclick="act07('m','mix')">水+酒精间隔</button>
+      </div>
+      ${s.mode==='dye'?`<div class="ctrl-row"><button class="btn hot" onclick="act07('drop')">💧 同时滴入品红</button><button class="btn" onclick="act07('rst')">🔄 重置</button></div>`:
+        s.mode==='nh3'?`<div class="slider-wrap" style="margin-bottom:7px"><div class="slider-top"><span>🌡️ 温度调控分子速率</span><span>${s.temp}℃</span></div><input type="range" min="5" max="80" value="${s.temp}" oninput="act07('t',this.value)"></div>
+        <div class="ctrl-row"><button class="chip-toggle ${s.xray?'on-ok':''}" onclick="act07('xr')">🔬 透视NH₃:${s.xray?'开':'关'}</button><button class="btn" onclick="act07('rst')">🔄 重置</button></div>`:
+        `<div class="ctrl-row"><button class="btn pri" onclick="act07('mix')" ${s.mixed?'disabled':''}>🧪 倒入混合(50+50mL)</button><button class="btn" onclick="act07('rst')">🔄 重置</button></div>`}`;
+  } else if (curLab === 7) {
+    const s = ST.c8;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='alum'?'sel':''}" onclick="act08('m','alum')">明矾沉降</button>
+        <button class="btn ${s.mode==='filter'?'sel':''}" onclick="act08('m','filter')">规范过滤</button>
+        <button class="btn ${s.mode==='carbon'?'sel':''}" onclick="act08('m','carbon')">活性炭</button>
+        <button class="btn ${s.mode==='distill'?'sel':''}" onclick="act08('m','distill')">蒸馏</button>
+        <button class="btn ${s.mode==='soap'?'sel':''}" onclick="act08('m','soap')">软硬水</button>
+      </div>
+      <div class="ctrl-row">
+        ${s.mode==='alum'?`<button class="btn pri" onclick="act08('alum')">🧂 撒入明矾</button>`:''}
+        ${s.mode==='filter'?`<button class="chip-toggle ${s.useRod?'on-ok':'on-red'}" onclick="act08('rod')">玻璃棒引流:${s.useRod?'用':'不用⚠️'}</button><button class="btn pri" onclick="act08('pour')">💧 倾倒过滤</button>`:''}
+        ${s.mode==='carbon'?`<button class="btn pri" onclick="act08('carb')">🧪 倒入红墨水</button>`:''}
+        ${s.mode==='distill'?`<button class="btn hot" onclick="act08('dist')">${s.distLit?'熄火':'🔥 加热蒸馏'}</button>`:''}
+        ${s.mode==='soap'?`<button class="btn pri" onclick="act08('soap')">🫧 加肥皂水振荡</button>`:''}
+        <button class="btn" onclick="act08('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 8) {
+    const s = ST.c9;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='elec'?'sel':''}" onclick="act09('m','elec')">⚡ 电解水(正氧负氢)</button>
+        <button class="btn ${s.mode==='h2'?'sel':''}" onclick="act09('m','h2')">🔥 氢气验纯与燃烧</button>
+      </div>
+      ${s.mode==='elec'?`
+      <div class="slider-wrap" style="margin-bottom:7px"><div class="slider-top"><span>🔋 直流电源电压</span><span>${s.volt} V</span></div><input type="range" min="0" max="12" value="${s.volt}" oninput="act09('v',this.value)"></div>
+      <div class="ctrl-row">
+        <button class="chip-toggle ${s.na2so4?'on-ok':'on-red'}" onclick="act09('salt')">Na₂SO₄导电:${s.na2so4?'已加':'纯水'}</button>
+        <button class="chip-toggle ${s.micro?'on-ok':''}" onclick="act09('mic')">🔬 微观拆解</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn amb" onclick="act09('th2')" ${s.h2<8?'disabled':''}>🔥 验负极(H₂)</button>
+        <button class="btn ok" onclick="act09('to2')" ${s.o2<4?'disabled':''}>🪵 验正极(O₂)</button>
+        <button class="btn" onclick="act09('rst')">🔄</button>
+      </div>`:`
+      <div class="ctrl-row">
+        <button class="chip-toggle ${s.h2Pure?'on-ok':'on-red'}" onclick="act09('pure')">当前:${s.h2Pure?'纯净 H₂':'混空气(不纯⚠️)'}</button>
+        <button class="btn hot" onclick="act09('burnh2')">🔥 移近火焰验纯/点燃</button>
+        <button class="btn" onclick="act09('rst')">🔄</button>
+      </div>`}`;
+  } else if (curLab === 9) {
+    const s = ST.c10;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='fe_cu'?'sel':''}" onclick="act10('m','fe_cu')">铁+CuSO₄</button>
+        <button class="btn ${s.mode==='p_ball'?'sel':''}" onclick="act10('m','p_ball')">红磷气球</button>
+        <button class="btn ${s.mode==='na2co3'?'sel':''}" onclick="act10('m','na2co3')">Na₂CO₃+酸</button>
+        <button class="btn ${s.mode==='mg'?'sel':''}" onclick="act10('m','mg')">镁条燃烧</button>
+      </div>
+      <div class="ctrl-row">
+        ${s.mode==='na2co3'?`<button class="chip-toggle ${s.sealed?'on-ok':'on-red'}" onclick="act10('seal')">${s.sealed?'🔒 密闭气球':'🔓 敞口烧杯'}</button>`:''}
+        <button class="btn hot" onclick="act10('go')">⚗️ 开始反应并称重</button>
+        <button class="btn" onclick="act10('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 10) {
+    const s = ST.c11;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='c'?'sel':''}" onclick="act11('m','c')">⚫ 木炭还原 CuO</button>
+        <button class="btn ${s.mode==='co'?'sel':''}" onclick="act11('m','co')">💨 CO 还原 CuO</button>
+      </div>
+      ${s.mode==='c'?`<div class="ctrl-row"><button class="btn hot" onclick="act11('lamp')">🔥 点燃网罩酒精灯</button><button class="btn" onclick="act11('rst')">🔄 重置</button></div>`:`
+      <div class="ctrl-row">
+        <button class="btn pri" onclick="act11('flow')">① 通入 CO 排空气</button>
+        <button class="btn amb" onclick="act11('tail')">② 点尾气灯</button>
+        <button class="btn hot" onclick="act11('lamp')">③ 加热 CuO</button>
+        <button class="btn" onclick="act11('rst')">🔄</button>
+      </div>`}`;
+  } else if (curLab === 11) {
+    const s = ST.c12;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.reagent==='hcl'?'sel':''}" onclick="act12('r','hcl')">大理石+稀盐酸</button>
+        <button class="btn ${s.reagent==='h2so4'?'sel':''}" onclick="act12('r','h2so4')">大理石+稀硫酸</button>
+        <button class="btn ${s.reagent==='na2co3'?'sel':''}" onclick="act12('r','na2co3')">碳酸钠+盐酸</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="chip-toggle ${s.tubeLow?'on-ok':'on-red'}" onclick="act12('low')">漏斗液封:${s.tubeLow?'下端浸入':'未浸入⚠️'}</button>
+        <button class="btn ok" onclick="act12('go')">🧪 制取 CO₂</button>
+        <button class="btn amb" onclick="act12('mouth')">🔥 木条放瓶口验满</button>
+        <button class="btn" onclick="act12('rst')">🔄</button>
+      </div>`;
+  } else if (curLab === 12) {
+    const s = ST.c13;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='candle'?'sel':''}" onclick="act13('m','candle')">🕯️ 阶梯蜡烛</button>
+        <button class="btn ${s.mode==='bottle'?'sel':''}" onclick="act13('m','bottle')">🧴 塑料瓶变瘪</button>
+        <button class="btn ${s.mode==='flower'?'sel':''}" onclick="act13('m','flower')">🌺 石蕊小花</button>
+      </div>
+      ${s.mode==='candle'?`<div class="ctrl-row"><button class="btn pri" onclick="act13('pour')">🫗 倾倒 CO₂</button><button class="chip-toggle ${s.fog?'on-ok':''}" onclick="act13('fog')">👁️ 显影</button><button class="btn" onclick="act13('rst')">🔄</button></div>`:
+        s.mode==='bottle'?`<div class="ctrl-row"><button class="btn pri" onclick="act13('shake')">🤝 倒水拧盖用力振荡</button><button class="btn" onclick="act13('rst')">🔄 重置</button></div>`:
+        `<div class="ctrl-row"><button class="btn pri" onclick="act13('wet')">💧 喷水</button><button class="btn amb" onclick="act13('co2')">💨 放CO₂瓶</button><button class="btn hot" onclick="act13('heat')">🔥 加热</button><button class="btn" onclick="act13('rst')">🔄</button></div>`}`;
+  } else if (curLab === 13) {
+    const s = ST.c14;
+    deck.innerHTML = `
+      <div class="slider-wrap" style="margin-bottom:7px"><div class="slider-top"><span>🌡️ 烧杯水温 (白磷40℃ / 红磷240℃)</span><span>${s.temp} ℃</span></div><input type="range" min="20" max="85" value="${s.temp}" oninput="act14('t',this.value)"></div>
+      <div class="ctrl-row">
+        <button class="btn pri" onclick="act14('o2')">${s.o2Pipe?'⏹️ 停止通 O₂':'💨 向水中白磷通 O₂'}</button>
+        <button class="btn" onclick="act14('rst')">🔄 重置</button>
+      </div>`;
+  } else if (curLab === 14) {
+    const s = ST.c15;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='dust'?'sel':''}" onclick="act15('m','dust')">💥 面粉粉尘爆炸</button>
+        <button class="btn ${s.mode==='tri'?'sel':''}" onclick="act15('m','tri')">🕯️ 三支蜡烛灭火对比</button>
+      </div>
+      ${s.mode==='dust'?`<div class="ctrl-row"><button class="btn hot" onclick="act15('puff')">💨 猛按鼓气球吹散面粉！</button><button class="btn" onclick="act15('rst')">🔄 重置</button></div>`:
+      `<div class="ctrl-row"><button class="btn pri" onclick="act15('cov2')">② 倒扣大烧杯</button><button class="btn ok" onclick="act15('fizz3')">③ 加碳酸钠+盐酸</button><button class="btn" onclick="act15('rst')">🔄</button></div>`}`;
+  } else {
+    const s = ST.c16;
+    deck.innerHTML = `
+      <div class="ctrl-row">
+        <button class="btn ${s.mode==='cao'?'sel':''}" onclick="act16('m','cao')">🔥 生石灰 + 水</button>
+        <button class="btn ${s.mode==='mg'?'sel':''}" onclick="act16('m','mg')">🫧 镁条 + 稀盐酸</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn hot" onclick="act16('go')">🧪 混合试剂测温</button>
+        <button class="btn" onclick="act16('rst')">🔄 重置</button>
+      </div>`;
+  }
+}
+
+/* ================= ACTION FUNCTIONS FOR LABS 01-16 ================= */
+function act01(op, v) {
+  const s = ST.c1; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='m') { PourFX.clear(); s.mode = v; act01('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.lit=false; s.boilT=25; s.drops=[]; s.crush=0; s.naohDrops=0; s.precip=0; s.hclOn=false; s.hclFill=0; s.hclPouring=false; s.limeMilk=0; s.bubs=[]; setStatus('👆 操作上方仪器观察物理变化与化学变化'); }
+  else if (op==='boil') { s.lit=!s.lit; if(s.lit){ sfx('fire'); markLabDone(0,'🔥 水沸腾变成水蒸气遇冷玻璃片又凝结成液态水（物理变化）'); } }
+  else if (op==='crush') { s.pestleY=18; s.crush=Math.min(1,s.crush+0.34); if(s.crush>=0.99) markLabDone(0,'🔨 蓝色块状胆矾研成细粉末，无新物质生成（物理变化）'); }
+  else if (op==='drop') {
+    PourFX.start({ kind:'dropper', toX:W*0.5, toY:H-142, color:'rgba(224,242,254,0.9)', dur:1.05,
+      onImpact: ()=>{ s.naohDrops++; sfx('bubble'); markLabDone(0,'💙 滴入 NaOH 溶液，生成蓝色絮状氢氧化铜沉淀 Cu(OH)₂↓（化学变化！）'); }
+    });
+  } else if (op==='hcl') {
+    if (s.hclPouring || s.hclOn) return;
+    s.hclPouring = true;
+    setStatus('🫗 打开橡胶塞，正在向石灰石试管缓缓倒入稀盐酸 (HCl)...');
+    PourFX.start({ kind:'bottle', toX:W*0.30, toY:H-188, side:1, label:'稀HCl', color:'rgba(186,230,253,0.82)', dur:1.65,
+      onProgress: p => { s.hclFill = p * 0.50; },
+      onImpact: ()=>{ s.hclOn = true; },
+      onDone: ()=>{ s.hclPouring = false; markLabDone(0,'🫧 塞紧导管！石灰石与稀盐酸剧烈冒泡，右侧澄清石灰水迅速变浑浊！'); }
+    });
+  }
+  renderControls();
+}
+function act02(op) {
+  const s = ST.c2; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='rst') { PourFX.clear(); s.lit=true; s.splintIn=false; s.charLvl=0; s.beakerOver=false; s.fog=0; s.limeTest=false; s.limeFill=0; s.relitArc=0; s.smokeP=[]; setStatus('🕯️ 观察蜡烛三层火焰并完成4步探究'); }
+  else if (op==='splint') { s.splintIn=!s.splintIn; s.charLvl=0; setStatus('🪵 火柴梗两端迅速碳化变黑、中间不变——证明外焰温度最高！'); }
+  else if (op==='beaker') { s.beakerOver=!s.beakerOver; s.fog=0; s.limeTest=false; s.limeFill=0; setStatus('💧 干冷烧杯内壁迅速凝结水雾——证明生成了水(H₂O)！'); }
+  else if (op==='lime') {
+    s.limeTest=true; s.limeFill=0;
+    setStatus('🫗 翻转烧杯，正在倒入澄清石灰水...');
+    PourFX.start({ kind:'bottle', toX:W*0.5, toY:H-235, side:1, label:'石灰水', color:'rgba(241,245,249,0.82)', dur:1.5,
+      onProgress: p => { s.limeFill = p * 0.28; },
+      onDone: ()=>{ markLabDone(1,'🥛 澄清石灰水振荡后变浑浊——证明蜡烛燃烧生成了 CO₂！'); }
+    });
+  }
+  else if (op==='blow') { s.lit=false; s.splintIn=false; sfx('pop'); setStatus('💨 熄灭瞬间冒出一缕白烟（石蜡蒸气冷凝的固体小颗粒），快点【火柴点白烟】！'); }
+  else if (op==='relit') { s.relitArc=1; sfx('fire'); markLabDone(1,'🔥 火焰顺着白烟瞬间引燃灯芯！蜡烛复燃成功！'); }
+  renderControls();
+}
+function act03(op, v) {
+  const s = ST.c3; sfx('tap');
+  const W = labW || 360;
+  if (op==='m') { PourFX.clear(); s.mode=v; s.test='none'; s.limeFill=0; s.limeR=0; s.fogGlass=0; s.handOn=false; s.colH=0; s.bubs=[]; setStatus(v==='breath'?'🫁 对比空气与呼出气体的三大差异':'✋ 按住【双手紧握试管】观察导管口气泡，再松手看水柱！'); }
+  else if (op==='t') {
+    PourFX.clear(); s.test=v; s.limeR=0; s.fogGlass=0;
+    if (v === 'lime') {
+      s.limeFill = 0;
+      setStatus('🫗 正在向空气瓶与呼出气体瓶分别倒入等量澄清石灰水...');
+      PourFX.start({ kind:'bottle', toX:W*0.26, toY:112, side:1, label:'石灰水', color:'rgba(241,245,249,0.8)', dur:1.25,
+        onProgress: p => { s.limeFill = Math.max(s.limeFill, p * 0.24); }
+      });
+      PourFX.start({ kind:'bottle', toX:W*0.74, toY:112, side:-1, label:'石灰水', color:'rgba(241,245,249,0.8)', dur:1.25, delay:0.35,
+        onDone: ()=>{ markLabDone(2,'🥛 呼出气体瓶中澄清石灰水明显变浑浊 → 呼出 CO₂ 含量远高于空气！'); }
+      });
+    } else {
+      markLabDone(2, v==='splint'?'💨 呼出气体中木条很快熄灭 → O₂含量低！':'💧 玻璃片凝结大量水雾 → 水蒸气含量高！');
+    }
+  }
+  else if (op==='hand') { s.handOn=v; if(v) { sfx('bubble'); setStatus('🫧 试管气体受热膨胀，导管口冒出连续气泡！现在点击【松开看水柱】！'); } else { markLabDone(2,'✅ 松手冷却后导管内上升一段稳定水柱——装置气密性良好！'); } }
+  renderControls();
+}
+function act04(op, v) {
+  const s = ST.c4; sfx('tap');
+  if (op==='rst') { s.phase='ready'; s.temp=25; s.press=101; s.burnT=0; s.water=0; s.smoke=[]; setStatus('🔴 点燃红磷测定空气中氧气含量，或勾选下方误差项测试！'); }
+  else if (op==='err') { s[v]=!s[v]; act04('rst'); return; }
+  else if (op==='go') { s.phase='burn'; s.burnT=0; sfx('fire'); setStatus('🔥 红磷剧烈燃烧产生大量白烟(P₂O₅)，瓶内温度与气压飙升！'); }
+  else if (op==='cool') { s.temp=25; setStatus('❄️ 已冷却至室温(25℃)，瓶内压强骤降！现在打开止水夹！'); }
+  else if (op==='open') {
+    s.phase='open'; sfx('bubble');
+    const hot = s.temp > 35; let t = 0.20, err = [];
+    if (s.errC) { t=0.02; err.push('木炭生成CO₂气体无压差'); }
+    else { if(s.errP){t-=0.09;err.push('红磷不足');} if(s.errLeak){t-=0.08;err.push('装置漏气');} if(hot){t-=0.07;err.push('未冷却开夹');} }
+    s.target = Math.max(0.02, t);
+    if (!err.length) { sfx('ok'); markLabDone(3,'✅ 水准确倒吸进入约 1/5 体积！证明氧气约占空气体积的 1/5！'); }
+    else { sfx('boom'); setStatus(`⚠️ 进水仅 ${(s.target*100).toFixed(0)}% (<1/5)！原因：${err.join('、')}`,'warn'); }
+  }
+  renderControls();
+}
+function act05(op, v) {
+  const s = ST.c5; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='s') { PourFX.clear(); s.sample=v; s.burning=false; s.cracked=false; s.limeMilk=0; s.limeFill=0; s.sparks=[]; }
+  else if (op==='env') { s.pureO2=!s.pureO2; s.burning=false; s.cracked=false; s.sparks=[]; }
+  else if (op==='wat') { s.waterBot=!s.waterBot; s.burning=false; s.cracked=false; }
+  else if (op==='lime') {
+    s.burning = false;
+    setStatus('🫗 移开玻璃片，正在向集气瓶内倒入澄清石灰水...');
+    PourFX.start({ kind:'bottle', toX:W*0.5, toY:H-70, side:1, label:'石灰水', color:'rgba(241,245,249,0.82)', dur:1.55,
+      onProgress: p => { s.limeFill = 0.06 + p * 0.20; s.limeMilk = p; },
+      onDone: ()=>{ markLabDone(4,'🥛 澄清石灰水振荡后迅速变浑浊，证实木炭燃烧生成了 CO₂！'); }
+    });
+  }
+  else if (op==='go') {
+    PourFX.clear(); s.burning=true; s.cracked=false; s.limeMilk=0; s.limeFill=0; s.sparks=[]; sfx('fire');
+    if (s.sample==='fe') {
+      if (!s.pureO2) setStatus('🔩 细铁丝在空气中仅红热不能燃烧，切换【纯氧】再试！');
+      else if (!s.waterBot) { setStatus('💥 火星四射，高温熔融物溅落炸裂集气瓶底！务必瓶底放水/细沙！','warn'); setTimeout(()=>{s.cracked=true;sfx('boom');},650); }
+      else markLabDone(4,'✨ 剧烈燃烧、火星四射、生成黑色固体(Fe₃O₄)，瓶底水成功防炸裂！');
+    } else if (s.sample==='s') {
+      markLabDone(4, s.pureO2?'💜 纯氧中明亮蓝紫色火焰！瓶底水吸收有毒 SO₂！':'🔵 空气中微弱淡蓝色火焰，切换【纯氧】看对比！');
+    } else {
+      setStatus(s.pureO2?'⚪ 纯氧中剧烈燃烧发出白光！点【倒石灰水】检验产物！':'🔴 空气中红热放热，切换【纯氧】看白光！');
+    }
+  }
+  renderControls();
+}
+function act06(op, v) {
+  const s = ST.c6; sfx('tap');
+  const W = labW || 360;
+  if (op==='m') { PourFX.clear(); s.method=v; act06('rst'); return; }
+  if (op==='cot') { s.cotton=!s.cotton; }
+  else if (op==='rst') { PourFX.clear(); s.on=false; s.h2o2Fill=0.06; s.gas=0; s.suck=false; s.suckP=0; s.safeDone=false; s.splint=0; s.bubs=[]; setStatus('⚗️ 启动制氧装置并排水法收集，注意高锰酸钾收尾防倒吸！'); }
+  else if (op==='go') {
+    if (s.method === 'h2o2') {
+      setStatus('🫗 正在通过长颈漏斗缓缓倒入过氧化氢溶液 (H₂O₂)...');
+      PourFX.start({ kind:'bottle', toX:W*0.24, toY:82, side:1, label:'H₂O₂', color:'rgba(125,211,252,0.82)', dur:1.6,
+        onProgress: p => { s.h2o2Fill = 0.06 + p * 0.44; },
+        onImpact: ()=>{ s.on = true; setStatus('🫧 H₂O₂ 接触黑色 MnO₂ 催化剂瞬间剧烈分解产生大量 O₂ 气泡！'); renderControls(); }
+      });
+    } else {
+      s.on=true; sfx('fire');
+      setStatus(s.method==='kmno4'&&!s.cotton?'⚠️ 未放棉花团，高锰酸钾粉末随气流冲入水槽变紫红！':'🫧 产生大量氧气气泡，排水法收集中...', s.method==='kmno4'&&!s.cotton?'warn':'');
+    }
+  }
+  else if (op==='test') { s.splint=1.8; sfx('pop'); markLabDone(5,'🔥 带火星木条伸入瓶内瞬间复燃——证实收集的是氧气(O₂)！'); }
+  else if (op==='end') {
+    s.on=false;
+    if (v==='lamp') { s.suck=true; sfx('boom'); setStatus('💥 危险！先熄灯导致试管降温气压骤降，冷水倒吸入炽热试管炸裂！','warn'); }
+    else { s.safeDone=true; sfx('ok'); markLabDone(5,'✅ 规范收尾：先移导管再灭酒精灯，完美防止水倒吸！'); }
+  }
+  renderControls();
+}
+function act07(op, v) {
+  const s = ST.c7; sfx('tap');
+  const W = labW || 360;
+  if (op==='m') { PourFX.clear(); s.mode=v; act07('rst'); return; }
+  if (op==='rst') {
+    PourFX.clear(); s.dropped=false; s.dyeL=[]; s.dyeR=[]; s.red=0; s.mixed=false; s.mixP=0; s.mols=[];
+    const cx = W*0.5+66;
+    for(let i=0;i<60;i++) s.mols.push({x:cx+(Math.random()-0.5)*42, y:215+(Math.random()-0.5)*26, vx:(Math.random()-0.5)*2.2, vy:-0.6-Math.random()*1.8});
+    setStatus(s.mode==='dye'?'💧 同时向冷水与热水中滴入品红，观察扩散快慢！':s.mode==='nh3'?'🧪 拖动温度滑块观察 NH₃ 分子如何让 A 杯酚酞变红！':'📏 将 50mL 酒精倒入 50mL 水中观察总体积！');
+  } else if (op==='drop') {
+    setStatus('💧 胶头滴管垂直悬空，同时向冷水与热水中滴入品红...');
+    const triggerDye = () => {
+      s.dropped=true; s.dyeL=[]; s.dyeR=[];
+      for(let i=0;i<36;i++) {
+        s.dyeL.push({x:W*0.25, y:165, vx:(Math.random()-0.5)*1.4, vy:(Math.random()-0.3)*1.4, r:4+Math.random()*5});
+        s.dyeR.push({x:W*0.75, y:165, vx:(Math.random()-0.5)*1.6, vy:(Math.random()-0.3)*1.6, r:4+Math.random()*6});
+      }
+      markLabDone(6,'💗 热水中品红瞬间绽放扩散——温度越高，分子运动越剧烈！');
+    };
+    PourFX.start({ kind:'dropper', toX:W*0.25, toY:158, color:'rgba(236,72,153,0.92)', dur:1.05, onImpact: triggerDye });
+    PourFX.start({ kind:'dropper', toX:W*0.75, toY:158, color:'rgba(236,72,153,0.92)', dur:1.05 });
+  } else if (op==='t') { s.temp=Number(v); }
+  else if (op==='xr') { s.xray=!s.xray; }
+  else if (op==='mix') {
+    setStatus('🫗 正在将 50mL 无水酒精缓缓倒入 50mL 水中...');
+    PourFX.start({ kind:'bottle', toX:W*0.36, toY:152, side:1, label:'酒精', color:'rgba(192,132,252,0.78)', dur:1.6,
+      onImpact: ()=>{ s.mixed = true; renderControls(); },
+      onDone: ()=>{ markLabDone(6,'🤯 50mL 水 + 50mL 酒精 = 97.6mL < 100mL！分子之间存在间隔！'); }
+    });
+  }
+  renderControls();
+}
+function act08(op, v) {
+  const s = ST.c8; sfx('tap');
+  const W = labW || 360;
+  if (op==='m') { PourFX.clear(); s.mode=v; act08('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.alumAdded=false; s.settle=0; s.pouring=false; s.torn=false; s.filtrProg=0; s.drops=[]; s.carbonOn=false; s.carbonTopFill=0.12; s.carbonClr=0; s.distLit=false; s.distDrop=0; s.soapShaken=false; setStatus('💧 体验水的沉淀、过滤、吸附、蒸馏与硬软水鉴别'); }
+  else if (op==='alum') {
+    setStatus('🥄 用药匙向浑浊河水中撒入明矾粉末...');
+    PourFX.start({ kind:'spoon', toX:W*0.5, toY:136, dur:1.35,
+      onImpact: ()=>{ s.alumAdded=true; markLabDone(7,'🧂 明矾溶于水生成胶状物，吸附悬浮泥沙快速聚沉！'); }
+    });
+  }
+  else if (op==='rod') { s.useRod=!s.useRod; s.pouring=false; s.torn=false; s.filtrProg=0; }
+  else if (op==='pour') {
+    s.pouring=true; sfx('bubble');
+    if (!s.useRod) { s.torn=true; sfx('boom'); setStatus('💥 未用玻璃棒引流，水流直接冲破滤纸导致下方滤液依然浑浊！','warn'); }
+    else markLabDone(7,'✅ 玻璃棒引流规范过滤（一贴二低三靠），滤液清澈透明！');
+  } else if (op==='carb') {
+    setStatus('🫗 正在将红墨水缓缓倒入活性炭吸附柱...');
+    PourFX.start({ kind:'bottle', toX:W*0.5, toY:76, side:1, label:'红墨水', color:'rgba(225,29,72,0.82)', dur:1.5,
+      onProgress: p => { s.carbonTopFill = 0.12 + p * 0.74; },
+      onImpact: ()=>{ s.carbonOn = true; },
+      onDone: ()=>{ markLabDone(7,'🖤 活性炭多孔结构吸附红墨水色素，下方滤出无色透明清水！'); }
+    });
+  }
+  else if (op==='dist') { s.distLit=!s.distLit; if(s.distLit){sfx('fire'); markLabDone(7,'💧 沸石防暴沸 + 冷凝管下进上出，获得最纯净的蒸馏水！');} }
+  else if (op==='soap') {
+    setStatus('🫗 正在向两杯水分别倒入等量肥皂水...');
+    PourFX.start({ kind:'bottle', toX:W*0.27, toY:154, side:1, label:'肥皂水', color:'rgba(224,242,254,0.82)', dur:1.2 });
+    PourFX.start({ kind:'bottle', toX:W*0.73, toY:154, side:-1, label:'肥皂水', color:'rgba(224,242,254,0.82)', dur:1.2, delay:0.35,
+      onDone: ()=>{ s.soapShaken=true; sfx('bubble'); markLabDone(7,'🫧 肥皂水鉴别：软水泡沫丰富，硬水浮渣多泡沫少！'); }
+    });
+  }
+  renderControls();
+}
+function act09(op, v) {
+  const s = ST.c9; sfx('tap');
+  if (op==='m') { s.mode=v; act09('rst'); return; }
+  if (op==='rst') { s.volt=0; s.h2=0; s.o2=0; s.tH2=0; s.tO2=0; s.bubs=[]; s.h2Tested=false; s.h2Flame=0; s.h2Dew=0; setStatus(s.mode==='elec'?'🔋 调高直流电压观察正氧负氢(体积比2:1)':'🔥 点燃氢气前必须先验纯！切换纯净/不纯对比现象'); }
+  else if (op==='v') { s.volt=Number(v); if(s.volt>0 && !s.na2so4) setStatus('⚠️ 纯水导电性极弱！点击开启【Na₂SO₄导电】加速电解！','warn'); else if(s.volt>0) setStatus('⚡ 电解进行中：负极(H₂)气泡是正极(O₂)的 2 倍！'); }
+  else if (op==='salt') { s.na2so4=!s.na2so4; }
+  else if (op==='mic') { s.micro=!s.micro; }
+  else if (op==='th2') { s.tH2=1.6; sfx('pop'); markLabDone(8,'🔥 负极气体产生淡蓝色火焰并伴随轻“噗”声——证实是 H₂！'); }
+  else if (op==='to2') { s.tO2=1.6; sfx('fire'); markLabDone(8,'✨ 正极气体使带火星木条复燃——证实是 O₂（正氧负氢、氢二氧一）！'); }
+  else if (op==='pure') { s.h2Pure=!s.h2Pure; s.h2Tested=false; s.h2Flame=0; s.h2Dew=0; }
+  else if (op==='burnh2') {
+    s.h2Tested=true;
+    if (!s.h2Pure) { sfx('boom'); setStatus('💥 发出尖锐爆鸣声！氢气不纯混有空气，严禁直接点燃！','warn'); }
+    else { s.h2Flame=1; sfx('pop'); markLabDone(8,'🔥 轻“噗”声验纯通过！纯净 H₂ 淡蓝色火焰燃烧，干冷烧杯壁出现水珠！'); }
+  }
+  renderControls();
+}
+function act10(op, v) {
+  const s = ST.c10; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='m') { PourFX.clear(); s.mode=v; act10('rst'); return; }
+  if (op==='seal') { PourFX.clear(); s.sealed=!s.sealed; act10('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.started=false; s.prog=0; s.hclFill=0.08; s.tipP=0; s.bubs=[]; s.smoke=[]; setStatus('⚖️ 启动反应，紧盯电子天平实时读数！'); }
+  else if (op==='go') {
+    if (s.mode==='na2co3' && !s.sealed) {
+      setStatus('🫗 正在向敞口烧杯中的碳酸钠粉末倒入稀盐酸 (HCl)...');
+      PourFX.start({ kind:'bottle', toX:W*0.5, toY:H-110, side:1, label:'稀HCl', color:'rgba(186,230,253,0.85)', dur:1.5,
+        onProgress: p => { s.hclFill = 0.08 + p * 0.44; },
+        onImpact: ()=>{ s.started=true; s.prog=0; sfx('bubble'); setStatus('⚠️ 敞口烧杯中 CO₂ 逸出空气，天平读数不断减小！切换【密闭气球】对比！','warn'); }
+      });
+    } else {
+      s.started=true; s.prog=0;
+      if (s.mode==='fe_cu') { sfx('ok'); setStatus('🔵→🟢 铁钉表面析出紫红色铜，溶液渐浅绿，天平 128.40g 纹丝不动！'); }
+      else if (s.mode==='p_ball') { sfx('fire'); setStatus('🎈 红磷燃烧冒白烟，气球先鼓胀后瘪缩，密闭总质量 142.80g 不变！'); }
+      else if (s.mode==='na2co3') { sfx('bubble'); setStatus('🔒 倾斜锥形瓶使内部小试管倒出稀盐酸！密闭气球收集住 CO₂，天平 115.20g 不变！','good'); }
+      else { sfx('fire'); setStatus('⚡ 镁条发出耀眼白光并冒白烟(MgO)，开放体系因O₂参与及白烟逸散导致读数变化！'); }
+    }
+  }
+  renderControls();
+}
+function act11(op, v) {
+  const s = ST.c11; sfx('tap');
+  if (op==='m') { s.mode=v; act11('rst'); return; }
+  if (op==='rst') { s.gasFlow=false; s.lampOn=false; s.tailLamp=false; s.prog=0; s.boom=0; s.bubs=[]; setStatus(s.mode==='c'?'🔥 点燃网罩酒精灯高温还原黑色氧化铜':'⚠️ CO 还原 CuO 牢记：先通CO排空气 + 点尾气灯，再加热！'); }
+  else if (op==='flow') { s.gasFlow=true; setStatus('💨 已通入 CO 排尽玻璃管内空气！现在点亮【尾气灯】防有毒CO泄漏！'); }
+  else if (op==='tail') { s.tailLamp=true; sfx('fire'); setStatus('🔥 尾气酒精灯已点亮，多余 CO 将安全燃烧为 CO₂！现在可加热 CuO！'); }
+  else if (op==='lamp') {
+    if (s.mode==='co' && !s.gasFlow) { s.boom=1.2; sfx('boom'); setStatus('💥 爆炸警告！未先通 CO 排尽空气直接加热，CO 混合空气剧烈爆炸！','warn'); }
+    else { s.lampOn=true; sfx('fire'); setStatus('🔥 黑色 CuO 粉末逐渐变为光亮紫红色铜(Cu)，右侧石灰水变浑浊！'); }
+  }
+  renderControls();
+}
+function act12(op, v) {
+  const s = ST.c12; sfx('tap');
+  const W = labW || 360;
+  if (op==='r') { PourFX.clear(); s.reagent=v; act12('rst'); return; }
+  if (op==='low') { PourFX.clear(); s.tubeLow=!s.tubeLow; act12('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.on=false; s.acidFill=0.06; s.rxnT=0; s.gas=0; s.testMouth=false; s.splintOut=false; s.bubs=[]; setStatus('🧪 对比3组药品制取 CO₂，并体验长颈漏斗液封与瓶口验满'); }
+  else if (op==='go') {
+    const lbl = s.reagent==='h2so4' ? '稀H₂SO₄' : '稀HCl';
+    setStatus(`🫗 正在沿长颈漏斗缓缓注入 ${lbl}...`);
+    PourFX.start({ kind:'bottle', toX:W*0.26, toY:74, side:1, label:lbl, color:'rgba(186,230,253,0.86)', dur:1.6,
+      onProgress: p => { s.acidFill = 0.06 + p * 0.44; },
+      onImpact: ()=>{
+        s.on=true; s.rxnT=0; sfx('bubble');
+        if (!s.tubeLow) setStatus('⚠️ 长颈漏斗下端未插到液面以下，CO₂ 全从漏斗口逃跑了！','warn');
+        else if (s.reagent==='h2so4') setStatus('⚠️ 稀硫酸生成微溶 CaSO₄ 裹住大理石表面，反应很快停止！','warn');
+        else if (s.reagent==='na2co3') setStatus('⚠️ 碳酸钠粉末反应过于剧烈、泡沫喷涌，完全来不及收集！','warn');
+        else setStatus('✅ 稀盐酸与大理石平稳反应！等集满后点击【木条放瓶口验满】！');
+      }
+    });
+  } else if (op==='mouth') {
+    s.testMouth=true;
+    if (s.gas >= 70) { s.splintOut=true; sfx('pop'); markLabDone(11,'✅ 燃着木条放在集气瓶口瞬间熄灭——CO₂ 已集满！'); }
+    else setStatus('🔥 木条仍在燃烧，CO₂ 还没收集满呢，再等等（或检查是否漏气）！');
+  }
+  renderControls();
+}
+function act13(op, v) {
+  const s = ST.c13; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='m') { PourFX.clear(); s.mode=v; act13('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.pour=false; s.co2L=0; s.lowLit=true; s.hiLit=true; s.bottleFill=0; s.capped=false; s.shake=false; s.crush=0; s.press=101; s.wet=false; s.inCO2=false; s.red=0; s.heat=false; setStatus(s.mode==='candle'?'🕯️ 倾倒 CO₂ 看哪支蜡烛先熄灭':s.mode==='bottle'?'🧴 向充满 CO₂ 的软塑料瓶倒水、拧盖、用力振荡！':'🌺 依次测试水、干燥CO₂、湿花+CO₂与加热'); }
+  else if (op==='pour') { s.pour=true; sfx('bubble'); }
+  else if (op==='fog') { s.fog=!s.fog; }
+  else if (op==='shake') {
+    if (s.shake || PourFX.active()) return;
+    setStatus('🫗 正在向充满 CO₂ 的软塑料瓶倒入约 1/3 体积蒸馏水...');
+    PourFX.start({ kind:'bottle', toX:W*0.5, toY:82, side:1, label:'蒸馏水', color:'rgba(56,189,248,0.82)', dur:1.45,
+      onProgress: p => { s.bottleFill = p * 0.36; },
+      onDone: ()=>{ s.capped=true; s.shake=true; sfx('bubble'); setStatus('🤝 拧紧瓶盖用力振荡！大量 CO₂ 溶于水使气压骤降——塑料瓶迅速变瘪！'); }
+    });
+  }
+  else if (op==='wet') {
+    setStatus('💦 用喷雾壶向紫色石蕊小花喷洒蒸馏水...');
+    PourFX.start({ kind:'spray', toX:W*0.5, toY:H*0.48, dur:1.1,
+      onImpact: ()=>{ s.wet=true; s.heat=false; setStatus(s.inCO2?'❤️ 湿花遇 CO₂ 生成碳酸(H₂CO₃)变红！':'💧 只喷水不变红'); if(s.inCO2) markLabDone(12); }
+    });
+  }
+  else if (op==='co2') { s.inCO2=true; s.heat=false; setStatus(s.wet?'❤️ 湿花遇 CO₂ 生成碳酸(H₂CO₃)变红！再点【加热】看看！':'💨 干燥 CO₂ 本身不使石蕊变红'); if(s.wet) markLabDone(12); }
+  else if (op==='heat') { if(s.red>0.3){ s.heat=true; s.wet=false; s.inCO2=false; sfx('fire'); markLabDone(12,'🔥 加热后 H₂CO₃ 分解为 H₂O 和 CO₂↑，小花重新恢复紫色！'); } }
+  renderControls();
+}
+function act14(op, v) {
+  const s = ST.c14;
+  if (op==='t') {
+    s.temp=Number(v);
+    if (s.temp>=40 && !s.cuWhite) { s.cuWhite=true; sfx('fire'); setStatus('🔥 水温≥40℃！铜片白磷猛烈燃烧，红磷与缺氧的水中白磷未燃！快点【向水中白磷通 O₂】！'); }
+    else if (s.temp<40) { s.cuWhite=false; s.subWhite=false; }
+  } else if (op==='o2') {
+    s.o2Pipe=!s.o2Pipe; sfx('bubble');
+    if (s.o2Pipe && s.temp>=40) { s.subWhite=true; sfx('fire'); markLabDone(13,'🤯 水火相容奇观！水中白磷达着火点且接触 O₂ 气泡瞬间在热水里燃烧！'); }
+    else if (s.o2Pipe) setStatus('💡 先把水温拉到 40℃ 以上再通入氧气！');
+    else s.subWhite=false;
+  } else { s.temp=25; s.o2Pipe=false; s.cuWhite=false; s.subWhite=false; s.smoke=[]; s.bubs=[]; setStatus('🌡️ 拉高水温滑块探究燃烧三大条件'); }
+  renderControls();
+}
+function act15(op, v) {
+  const s = ST.c15; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='m') { PourFX.clear(); s.mode=v; act15('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.candles=[1,1,1]; s.cov2=false; s.fizz3=false; s.fizzFill=0; s.exploded=false; s.lidY=0; s.lidVy=0; s.dustP=[]; s.flash=0; setStatus(s.mode==='dust'?'💥 按下鼓气球将干面粉吹散成粉尘云！':'🕯️ 对比隔绝氧气与二氧化碳灭火'); }
+  else if (op==='puff') {
+    if (s.exploded) return;
+    s.exploded=true; s.flash=1; s.lidVy=-260; sfx('boom');
+    for(let i=0;i<55;i++) s.dustP.push({x:W*0.5+(Math.random()-0.5)*70, y:260, vx:(Math.random()-0.5)*140, vy:-90-Math.random()*180, r:5+Math.random()*11, a:0.9});
+    markLabDone(14,'💥 轰！干燥面粉被吹散增大与空气接触面积，遇明火在有限空间剧烈爆炸冲飞铁盖！');
+  } else if (op==='cov2') { s.cov2=true; markLabDone(14,'✅ ②号倒扣大烧杯耗尽氧气后逐渐熄灭（隔绝氧气）！'); }
+  else if (op==='fizz3') {
+    setStatus('🫗 正在向③号烧杯的碳酸钠粉末中倒入稀盐酸 (HCl)...');
+    PourFX.start({ kind:'bottle', toX:W*0.80, toY:H-105, side:-1, label:'稀HCl', color:'rgba(186,230,253,0.86)', dur:1.4,
+      onProgress: p => { s.fizzFill = p * 0.36; },
+      onImpact: ()=>{ s.fizz3=true; sfx('bubble'); markLabDone(14,'✅ ③号碳酸钠与稀盐酸剧烈反应生成大量 CO₂，瞬间扑灭蜡烛！'); }
+    });
+  }
+  renderControls();
+}
+function act16(op, v) {
+  const s = ST.c16; sfx('tap');
+  const W = labW || 360, H = labH || 345;
+  if (op==='m') { PourFX.clear(); s.mode=v; act16('rst'); return; }
+  if (op==='rst') { PourFX.clear(); s.started=false; s.liqFill=0.05; s.temp=25; s.hist=[25]; s.steam=[]; s.bubs=[]; setStatus('🌡️ 点击倒入试剂，观察温度计与右侧实时温度曲线！'); }
+  else if (op==='go') {
+    if (s.started || PourFX.active()) return;
+    const isCao = s.mode === 'cao';
+    setStatus(isCao ? '🫗 正在向生石灰 (CaO) 中倒入蒸馏水...' : '🫗 正在向镁条 (Mg) 中倒入稀盐酸 (HCl)...');
+    PourFX.start({ kind:'bottle', toX:W*0.28, toY:H-185, side:1, label:isCao?'蒸馏水':'稀HCl', color:isCao?'rgba(56,189,248,0.82)':'rgba(186,230,253,0.86)', dur:1.55,
+      onProgress: p => { s.liqFill = 0.05 + p * 0.50; },
+      onImpact: ()=>{ s.started=true; sfx('bubble'); setStatus(isCao?'🔥 生石灰遇水剧烈放热，温度飙升近 90℃ 冒出浓蒸汽！':'🫧 镁条遇稀盐酸剧烈冒泡并迅速放热！'); }
+    });
+  }
+  renderControls();
+}
+
+/* =====================================================================
+   EQUATIONS ENGINE: 22 BALANCER CHALLENGES + 31 FULL SELF-TEST CARDS
+   ===================================================================== */
+const ATOM_COL = {
+  H:'#F8FAFC', O:'#EF4444', C:'#94A3B8', Fe:'#F97316', P:'#EC4899',
+  K:'#A855F7', Mn:'#14B8A6', Cl:'#22C55E', Mg:'#38BDF8', Cu:'#D97706',
+  Ca:'#60A5FA', Al:'#CBD5E1', Na:'#FACC15', S:'#EAB308', Hg:'#94A3B8'
+};
+
+const EQS = [
+  { id:'e1',  u:1, lab:0,  t:'硫酸铜+氢氧化钠', cond:'', lhs:[{f:'CuSO₄',a:{Cu:1,S:1,O:4}},{f:'NaOH',a:{Na:1,O:1,H:1}}], rhs:[{f:'Cu(OH)₂↓',a:{Cu:1,O:2,H:2}},{f:'Na₂SO₄',a:{Na:2,S:1,O:4}}] },
+  { id:'e2',  u:2, lab:3,  t:'红磷在空气中燃烧', cond:'点燃', lhs:[{f:'P',a:{P:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'P₂O₅',a:{P:2,O:5}}] },
+  { id:'e3',  u:2, lab:4,  t:'细铁丝在氧气中燃烧', cond:'点燃', lhs:[{f:'Fe',a:{Fe:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'Fe₃O₄',a:{Fe:3,O:4}}] },
+  { id:'e4',  u:2, lab:5,  t:'加热高锰酸钾制氧气', cond:'△', lhs:[{f:'KMnO₄',a:{K:1,Mn:1,O:4}}], rhs:[{f:'K₂MnO₄',a:{K:2,Mn:1,O:4}},{f:'MnO₂',a:{Mn:1,O:2}},{f:'O₂↑',a:{O:2}}] },
+  { id:'e5',  u:2, lab:5,  t:'加热氯酸钾制氧气', cond:'MnO₂/△', lhs:[{f:'KClO₃',a:{K:1,Cl:1,O:3}}], rhs:[{f:'KCl',a:{K:1,Cl:1}},{f:'O₂↑',a:{O:2}}] },
+  { id:'e6',  u:2, lab:5,  t:'过氧化氢分解制氧气', cond:'MnO₂', lhs:[{f:'H₂O₂',a:{H:2,O:2}}], rhs:[{f:'H₂O',a:{H:2,O:1}},{f:'O₂↑',a:{O:2}}] },
+  { id:'e7',  u:2, lab:3,  t:'拉瓦锡汞与氧气加热', cond:'△', lhs:[{f:'Hg',a:{Hg:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'HgO',a:{Hg:1,O:1}}] },
+  { id:'e8',  u:4, lab:8,  t:'水通电分解(电解水)', cond:'通电', lhs:[{f:'H₂O',a:{H:2,O:1}}], rhs:[{f:'H₂↑',a:{H:2}},{f:'O₂↑',a:{O:2}}] },
+  { id:'e9',  u:4, lab:8,  t:'氢气在空气中燃烧', cond:'点燃', lhs:[{f:'H₂',a:{H:2}},{f:'O₂',a:{O:2}}], rhs:[{f:'H₂O',a:{H:2,O:1}}] },
+  { id:'e10', u:5, lab:9,  t:'镁条在空气中燃烧', cond:'点燃', lhs:[{f:'Mg',a:{Mg:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'MgO',a:{Mg:1,O:1}}] },
+  { id:'e11', u:5, lab:9,  t:'碳酸钠与稀盐酸反应', cond:'', lhs:[{f:'Na₂CO₃',a:{Na:2,C:1,O:3}},{f:'HCl',a:{H:1,Cl:1}}], rhs:[{f:'NaCl',a:{Na:1,Cl:1}},{f:'H₂O',a:{H:2,O:1}},{f:'CO₂↑',a:{C:1,O:2}}] },
+  { id:'e12', u:5, lab:9,  t:'铜粉在空气中受热', cond:'△', lhs:[{f:'Cu',a:{Cu:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'CuO',a:{Cu:1,O:1}}] },
+  { id:'e13', u:5, lab:9,  t:'铝表面生成致密氧化膜', cond:'', lhs:[{f:'Al',a:{Al:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'Al₂O₃',a:{Al:2,O:3}}] },
+  { id:'e14', u:6, lab:10, t:'木炭高温还原氧化铜', cond:'高温', lhs:[{f:'C',a:{C:1}},{f:'CuO',a:{Cu:1,O:1}}], rhs:[{f:'Cu',a:{Cu:1}},{f:'CO₂↑',a:{C:1,O:2}}] },
+  { id:'e15', u:6, lab:10, t:'碳不充分燃烧', cond:'点燃', lhs:[{f:'C',a:{C:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'CO',a:{C:1,O:1}}] },
+  { id:'e16', u:6, lab:10, t:'碳与二氧化碳高温反应', cond:'高温', lhs:[{f:'C',a:{C:1}},{f:'CO₂',a:{C:1,O:2}}], rhs:[{f:'CO',a:{C:1,O:1}}] },
+  { id:'e17', u:6, lab:11, t:'实验室制取二氧化碳', cond:'', lhs:[{f:'CaCO₃',a:{Ca:1,C:1,O:3}},{f:'HCl',a:{H:1,Cl:1}}], rhs:[{f:'CaCl₂',a:{Ca:1,Cl:2}},{f:'H₂O',a:{H:2,O:1}},{f:'CO₂↑',a:{C:1,O:2}}] },
+  { id:'e18', u:6, lab:10, t:'一氧化碳在空气中燃烧', cond:'点燃', lhs:[{f:'CO',a:{C:1,O:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'CO₂',a:{C:1,O:2}}] },
+  { id:'e19', u:6, lab:10, t:'一氧化碳高温炼铁', cond:'高温', lhs:[{f:'CO',a:{C:1,O:1}},{f:'Fe₂O₃',a:{Fe:2,O:3}}], rhs:[{f:'Fe',a:{Fe:1}},{f:'CO₂',a:{C:1,O:2}}] },
+  { id:'e20', u:7, lab:15, t:'镁条与稀盐酸放热反应', cond:'', lhs:[{f:'Mg',a:{Mg:1}},{f:'HCl',a:{H:1,Cl:1}}], rhs:[{f:'MgCl₂',a:{Mg:1,Cl:2}},{f:'H₂↑',a:{H:2}}] },
+  { id:'e21', u:7, lab:13, t:'甲烷(天然气)燃烧', cond:'点燃', lhs:[{f:'CH₄',a:{C:1,H:4}},{f:'O₂',a:{O:2}}], rhs:[{f:'CO₂',a:{C:1,O:2}},{f:'H₂O',a:{H:2,O:1}}] },
+  { id:'e22', u:7, lab:13, t:'酒精(乙醇)燃烧', cond:'点燃', lhs:[{f:'C₂H₅OH',a:{C:2,H:6,O:1}},{f:'O₂',a:{O:2}}], rhs:[{f:'CO₂',a:{C:1,O:2}},{f:'H₂O',a:{H:2,O:1}}] }
+];
+
+/* Complete 31-equation reference table (including classic 1:1 equations) */
+const ALL_EQ_CARDS = [
+  { u:1, lab:0,  t:'硫酸铜+氢氧化钠',     L:[['','CuSO₄'],['2','NaOH']],       cond:'',       R:[['','Cu(OH)₂↓'],['','Na₂SO₄']] },
+  { u:2, lab:3,  t:'红磷燃烧测氧气',      L:[['4','P'],['5','O₂']],            cond:'点燃',   R:[['2','P₂O₅']] },
+  { u:2, lab:4,  t:'木炭充分燃烧',        L:[['','C'],['','O₂']],              cond:'点燃',   R:[['','CO₂']] },
+  { u:2, lab:4,  t:'硫在氧气中燃烧',      L:[['','S'],['','O₂']],              cond:'点燃',   R:[['','SO₂']] },
+  { u:2, lab:4,  t:'细铁丝在氧气中燃烧',  L:[['3','Fe'],['2','O₂']],           cond:'点燃',   R:[['','Fe₃O₄']] },
+  { u:2, lab:5,  t:'高锰酸钾加热制氧',    L:[['2','KMnO₄']],                   cond:'△',      R:[['','K₂MnO₄'],['','MnO₂'],['','O₂↑']] },
+  { u:2, lab:5,  t:'氯酸钾催化制氧',      L:[['2','KClO₃']],                   cond:'MnO₂/△', R:[['2','KCl'],['3','O₂↑']] },
+  { u:2, lab:5,  t:'过氧化氢制氧',        L:[['2','H₂O₂']],                    cond:'MnO₂',   R:[['2','H₂O'],['','O₂↑']] },
+  { u:2, lab:3,  t:'拉瓦锡加热汞',        L:[['2','Hg'],['','O₂']],            cond:'△',      R:[['2','HgO']] },
+  { u:4, lab:8,  t:'水的电解实验',        L:[['2','H₂O']],                     cond:'通电',   R:[['2','H₂↑'],['','O₂↑']] },
+  { u:4, lab:8,  t:'氢气在空气中燃烧',    L:[['2','H₂'],['','O₂']],            cond:'点燃',   R:[['2','H₂O']] },
+  { u:5, lab:9,  t:'铁钉与硫酸铜溶液',    L:[['','Fe'],['','CuSO₄']],          cond:'',       R:[['','FeSO₄'],['','Cu']] },
+  { u:5, lab:9,  t:'镁条在空气中燃烧',    L:[['2','Mg'],['','O₂']],            cond:'点燃',   R:[['2','MgO']] },
+  { u:5, lab:9,  t:'碳酸钠+稀盐酸',       L:[['','Na₂CO₃'],['2','HCl']],       cond:'',       R:[['2','NaCl'],['','H₂O'],['','CO₂↑']] },
+  { u:5, lab:9,  t:'铜粉加热氧化',        L:[['2','Cu'],['','O₂']],            cond:'△',      R:[['2','CuO']] },
+  { u:5, lab:9,  t:'铝在空气中氧化',      L:[['4','Al'],['3','O₂']],           cond:'',       R:[['2','Al₂O₃']] },
+  { u:6, lab:10, t:'碳不充分燃烧',        L:[['2','C'],['','O₂']],             cond:'点燃',   R:[['2','CO']] },
+  { u:6, lab:10, t:'木炭还原氧化铜',      L:[['','C'],['2','CuO']],            cond:'高温',   R:[['2','Cu'],['','CO₂↑']] },
+  { u:6, lab:10, t:'碳还原二氧化碳',      L:[['','C'],['','CO₂']],             cond:'高温',   R:[['2','CO']] },
+  { u:6, lab:11, t:'实验室制二氧化碳',    L:[['','CaCO₃'],['2','HCl']],        cond:'',       R:[['','CaCl₂'],['','H₂O'],['','CO₂↑']] },
+  { u:6, lab:12, t:'CO₂溶于水生碳酸',     L:[['','CO₂'],['','H₂O']],           cond:'',       R:[['','H₂CO₃']] },
+  { u:6, lab:12, t:'碳酸受热分解',        L:[['','H₂CO₃']],                    cond:'△',      R:[['','H₂O'],['','CO₂↑']] },
+  { u:6, lab:12, t:'CO₂检验(澄清石灰水)', L:[['','CO₂'],['','Ca(OH)₂']],       cond:'',       R:[['','CaCO₃↓'],['','H₂O']] },
+  { u:6, lab:10, t:'一氧化碳燃烧',        L:[['2','CO'],['','O₂']],            cond:'点燃',   R:[['2','CO₂']] },
+  { u:6, lab:10, t:'一氧化碳还原氧化铜',  L:[['','CO'],['','CuO']],            cond:'△',      R:[['','Cu'],['','CO₂']] },
+  { u:6, lab:10, t:'一氧化碳高温炼铁',    L:[['3','CO'],['','Fe₂O₃']],         cond:'高温',   R:[['2','Fe'],['3','CO₂']] },
+  { u:7, lab:15, t:'生石灰与水放热',      L:[['','CaO'],['','H₂O']],           cond:'',       R:[['','Ca(OH)₂']] },
+  { u:7, lab:15, t:'镁与稀盐酸放热',      L:[['','Mg'],['2','HCl']],           cond:'',       R:[['','MgCl₂'],['','H₂↑']] },
+  { u:7, lab:8,  t:'实验室制取氢气',      L:[['','Zn'],['','H₂SO₄']],          cond:'',       R:[['','ZnSO₄'],['','H₂↑']] },
+  { u:7, lab:13, t:'甲烷(天然气)燃烧',    L:[['','CH₄'],['2','O₂']],           cond:'点燃',   R:[['','CO₂'],['2','H₂O']] },
+  { u:7, lab:13, t:'酒精(乙醇)燃烧',      L:[['','C₂H₅OH'],['3','O₂']],        cond:'点燃',   R:[['2','CO₂'],['3','H₂O']] }
+];
+
+let eqUnitFilter = 0, eqIdx = 0, eqCoefs = { l:[], r:[] };
+let eqListUnit = 0, eqMaskOn = false, revealedCards = new Set();
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function setEqSub(m) {
+  sfx('tap');
+  document.getElementById('eqModeBal').classList.toggle('active', m==='bal');
+  document.getElementById('eqModeList').classList.toggle('active', m==='list');
+  document.getElementById('eqBalView').style.display = m==='bal' ? 'block' : 'none';
+  document.getElementById('eqListView').style.display = m==='list' ? 'block' : 'none';
+  if (m === 'list') renderEqList();
+}
+
+function renderEqUnitBars() {
+  const units = [0,1,2,4,5,6,7];
+  const lbl = u => u===0 ? '全部' : `第${['','一','二','三','四','五','六','七'][u]}单元`;
+  document.getElementById('eqUnitBar').innerHTML = units.map(u =>
+    `<button class="u-chip ${eqUnitFilter===u?'active':''}" onclick="setEqUnit(${u})">${lbl(u)}</button>`
+  ).join('');
+  document.getElementById('eqListUnitBar').innerHTML = units.map(u =>
+    `<button class="u-chip ${eqListUnit===u?'active':''}" onclick="setEqListUnit(${u})">${lbl(u)}</button>`
+  ).join('');
+}
+
+function setEqUnit(u) {
+  sfx('tap'); eqUnitFilter = u;
+  const list = EQS.map((e,i)=>({e,i})).filter(x => u===0 || x.e.u===u);
+  if (list.length) loadEq(list[0].i);
+  renderEqUnitBars();
+}
+
+function setEqListUnit(u) { sfx('tap'); eqListUnit = u; renderEqUnitBars(); renderEqList(); }
+
+function renderEqPickBar() {
+  const list = EQS.map((e,i)=>({e,i})).filter(x => eqUnitFilter===0 || x.e.u===eqUnitFilter);
+  document.getElementById('eqPickBar').innerHTML = list.map(({e, i}) =>
+    `<button class="lab-chip ${i===eqIdx?'active':''}" onclick="sfx('tap');loadEq(${i})">${i+1}. ${e.t.slice(0,6)}${doneEqs.has(e.id)?'<span class="dot-done"></span>':''}</button>`
+  ).join('');
+}
+
+function loadEq(i) {
+  eqIdx = i;
+  const e = EQS[i];
+  eqCoefs = { l: e.lhs.map(()=>1), r: e.rhs.map(()=>1) };
+  renderEqPickBar();
+  renderEqStage();
+}
+
+function stepC(side, idx, d) {
+  sfx('tap');
+  eqCoefs[side][idx] = Math.max(1, Math.min(8, eqCoefs[side][idx] + d));
+  renderEqStage();
+}
+
+function renderEqStage() {
+  const e = EQS[eqIdx];
+  document.getElementById('eqTitle').textContent = `${eqIdx+1}/${EQS.length} · ${e.t}`;
+  const mkT = (t, side, i) => `
+    <div class="eq-term">
+      <div class="coef-col">
+        <button class="c-btn" onclick="stepC('${side}',${i},1)">▲</button>
+        <span class="c-num">${eqCoefs[side][i]}</span>
+        <button class="c-btn" onclick="stepC('${side}',${i},-1)">▼</button>
+      </div>
+      <span class="chem-sym">${t.f}</span>
+    </div>`;
+  document.getElementById('eqRow').innerHTML =
+    e.lhs.map((t,i)=>mkT(t,'l',i)).join('<span style="font-weight:900;color:var(--ink-2)">+</span>') +
+    rxnArr(e.cond) +
+    e.rhs.map((t,i)=>mkT(t,'r',i)).join('<span style="font-weight:900;color:var(--ink-2)">+</span>');
+
+  const els = new Set(), L = {}, R = {};
+  e.lhs.forEach((t,i)=>Object.entries(t.a).forEach(([k,v])=>{els.add(k); L[k]=(L[k]||0)+v*eqCoefs.l[i];}));
+  e.rhs.forEach((t,i)=>Object.entries(t.a).forEach(([k,v])=>{els.add(k); R[k]=(R[k]||0)+v*eqCoefs.r[i];}));
+
+  let okAll = true, html = '';
+  els.forEach(k => {
+    const lv = L[k]||0, rv = R[k]||0, ok = lv===rv;
+    if (!ok) okAll = false;
+    const col = ATOM_COL[k] || '#38BDF8';
+    html += `<div class="scale-item">
+      <div class="scale-hd"><span>${k}: 左 ${lv}</span><span style="color:${ok?'var(--green)':'var(--rose)'}">${ok?'⚖️ 平衡 ✓':(lv>rv?'左重 ↙':'右重 ↘')}</span><span>右 ${rv}</span></div>
+      <div class="scale-track">
+        <div class="dots l">${Array(Math.min(lv,16)).fill(`<span class="dot-a" style="background:${col}"></span>`).join('')}</div>
+        <span style="font-weight:900">${ok?'=':'≠'}</span>
+        <div class="dots">${Array(Math.min(rv,16)).fill(`<span class="dot-a" style="background:${col}"></span>`).join('')}</div>
+      </div></div>`;
+  });
+  document.getElementById('eqScales').innerHTML = html;
+
+  const g = [...eqCoefs.l, ...eqCoefs.r].reduce((a,b)=>gcd(a,b));
+  const badge = document.getElementById('eqBadge');
+  const subMsg = document.getElementById('eqSubMsg');
+  if (okAll && g === 1) {
+    badge.textContent = '✅ 配平成功'; badge.style.color = '#34D399';
+    const stdL = e.lhs.map((t,i)=>(eqCoefs.l[i]>1?eqCoefs.l[i]:'')+t.f).join(' + ');
+    const stdR = e.rhs.map((t,i)=>(eqCoefs.r[i]>1?eqCoefs.r[i]:'')+t.f).join(' + ');
+    subMsg.innerHTML = `<span style="color:#34D399;font-weight:800">${stdL} = ${stdR}${e.cond?` (${e.cond})`:''}</span>`;
+    if (!doneEqs.has(e.id)) { doneEqs.add(e.id); sfx('ok'); renderEqPickBar(); }
+  } else if (okAll && g > 1) {
+    badge.textContent = `⚠️ 可约分 ÷${g}`; badge.style.color = '#FBBF24';
+    subMsg.textContent = `系数可同时除以 ${g} 化简为最简整数比`;
+  } else {
+    badge.textContent = '待配平'; badge.style.color = '#38BDF8';
+    subMsg.textContent = '调节 ▲/▼ 使左右各原子数完全相等';
+  }
+}
+
+function resetEq() { sfx('tap'); loadEq(eqIdx); }
+function nextEq() { sfx('tap'); loadEq((eqIdx + 1) % EQS.length); }
+function jumpToEqLab() {
+  const labId = EQS[eqIdx].lab;
+  switchView('lab');
+  unitFilter = 0; renderUnitBar();
+  selectLab(labId);
+}
+
+function toggleEqMask() {
+  sfx('tap'); eqMaskOn = !eqMaskOn; revealedCards.clear();
+  document.getElementById('maskToggleBtn').textContent = eqMaskOn ? '👀 隐藏系数自测：开 (点击卡片揭晓)' : '🙈 隐藏系数自测：关';
+  renderEqList();
+}
+
+function revealEqCard(idx) {
+  if (!eqMaskOn) return;
+  sfx('tap');
+  if (revealedCards.has(idx)) revealedCards.delete(idx); else revealedCards.add(idx);
+  renderEqList();
+}
+
+function renderEqList() {
+  const items = ALL_EQ_CARDS.map((c,i)=>({c,i})).filter(x => eqListUnit===0 || x.c.u===eqListUnit);
+  document.getElementById('eqListContainer').innerHTML = items.map(({c, i}) => {
+    const hide = eqMaskOn && !revealedCards.has(i);
+    const fmtSide = arr => arr.map(([coef, f]) => {
+      const cStr = coef ? (hide ? `<span class="eq-mask">?</span>` : `<span style="color:var(--amber)">${coef}</span>`) : '';
+      return cStr + f;
+    }).join(' + ');
+    const condStr = c.cond ? (hide ? '?' : c.cond) : '';
+    return `<div class="eq-list-item" onclick="revealEqCard(${i})">
+      <div class="eq-list-top">
+        <span>第${['','一','二','三','四','五','六','七'][c.u]}单元 · ${c.t}</span>
+        <button class="chip-toggle" style="padding:2px 8px;font-size:10.5px" onclick="event.stopPropagation();switchView('lab');unitFilter=0;renderUnitBar();selectLab(${c.lab})">🧪 实验</button>
+      </div>
+      <div class="eq-list-formula">${fmtSide(c.L)}${rxnArr(condStr)}${fmtSide(c.R)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* =====================================================================
+   SHELL CONTROLLER, CANVAS ENGINE & BOOTSTRAP
+   ===================================================================== */
+let curView = 'lab', labCanvas = null, labCtx = null, labW = 360, labH = 345;
+
+function switchView(v) {
+  sfx('tap'); curView = v;
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  if (v === 'lab') resizeCanvas();
+  else { renderEqUnitBars(); renderEqPickBar(); renderEqStage(); renderEqList(); }
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) sfx('tap');
+}
+
+function renderUnitBar() {
+  const units = [0,1,2,3,4,5,6,7];
+  document.getElementById('unitBar').innerHTML = units.map(u =>
+    `<button class="u-chip ${unitFilter===u?'active':''}" onclick="setLabUnit(${u})">${u===0?'全部16实验':`第${['','一','二','三','四','五','六','七'][u]}单元`}</button>`
+  ).join('');
+}
+
+function setLabUnit(u) {
+  sfx('tap'); unitFilter = u; renderUnitBar();
+  const list = LABS.map((l,i)=>({l,i})).filter(x => u===0 || x.l.u===u);
+  if (list.length) selectLab(list[0].i);
+}
+
+function renderLabChips() {
+  const list = LABS.map((l,i)=>({l,i})).filter(x => unitFilter===0 || x.l.u===unitFilter);
+  document.getElementById('labBar').innerHTML = list.map(({l, i}) =>
+    `<button class="lab-chip ${i===curLab?'active':''}" onclick="sfx('tap');selectLab(${i})">${l.icon} ${l.name}${doneLabs.has(l.id)?'<span class="dot-done"></span>':''}</button>`
+  ).join('');
+}
+
+function selectLab(idx) {
+  PourFX.clear();
+  curLab = idx;
+  renderLabChips();
+  setEqHUD(LABS[idx].eq);
+  if (idx === 6 && ST.c7.mols.length === 0) act07('rst');
+  setStatus(`🧪 ${LABS[idx].name} — 点击下方操作台亲手操作仪器！`);
+  renderControls();
+  resizeCanvas();
+}
+
+function resizeCanvas() {
+  labCanvas = document.getElementById('labCanvas');
+  if (!labCanvas) return;
+  const r = labCanvas.parentElement.getBoundingClientRect();
+  if (!r.width) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  labW = r.width; labH = r.height;
+  labCanvas.width = Math.round(labW * dpr);
+  labCanvas.height = Math.round(labH * dpr);
+  labCtx = labCanvas.getContext('2d');
+  labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+const LAB_DRAWERS = [
+  drawLab01, drawLab02, drawLab03, drawLab04, drawLab05, drawLab06, drawLab07, drawLab08,
+  drawLab09, drawLab10, drawLab11, drawLab12, drawLab13, drawLab14, drawLab15, drawLab16
+];
+
+let lastT = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastT) / 1000);
+  lastT = ts; labTime += dt;
+  if (curView === 'lab' && labCtx) {
+    labCtx.clearRect(0, 0, labW, labH);
+    LabGFX.bench(labCtx, labW, labH);
+    LAB_DRAWERS[curLab](labCtx, labW, labH, dt, document.getElementById('hudTop'));
+    PourFX.updateAndDraw(labCtx, dt);
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+/* Direct Canvas Tap Shortcut for Tactile Labs (Mortar Grind, Dust Puff, Bottle Shake) */
+document.getElementById('stageWrap').addEventListener('pointerdown', () => {
+  if (curLab === 0 && ST.c1.mode === 'crush') act01('crush');
+  else if (curLab === 12 && ST.c13.mode === 'bottle') act13('shake');
+  else if (curLab === 14 && ST.c15.mode === 'dust') act15('puff');
+});
+
+/* Boot */
+(function boot() {
+  renderUnitBar();
+  renderLabChips();
+  renderEqUnitBars();
+  loadEq(0);
+  selectLab(3); // Open directly on the iconic Red Phosphorus Air O2 Lab!
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
