@@ -42,10 +42,10 @@ html, body {
 }
 
 .app-shell {
-  position: relative;
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
   width: 100%;
   max-width: 480px;
-  height: 100dvh;
   margin: 0 auto;
   background: var(--bg);
   display: flex;
@@ -59,6 +59,9 @@ html, body {
     display: flex; align-items: center; justify-content: center;
   }
   .app-shell {
+    position: relative;
+    top: auto; right: auto; bottom: auto; left: auto;
+    height: min(95vh, 900px);
     height: min(95dvh, 900px);
     border-radius: 30px;
     border: 5px solid #1E293B;
@@ -68,8 +71,8 @@ html, body {
 
 /* Compact Header */
 .app-header {
-  padding: calc(var(--safe-top) + 8px) 14px 8px;
-  background: rgba(15, 23, 42, 0.92);
+  padding: calc(var(--safe-top) + 6px) 12px 6px;
+  background: rgba(15, 23, 42, 0.94);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -115,10 +118,11 @@ html, body {
 /* Main Viewport */
 .main-area {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 12px calc(var(--nav-h) + var(--safe-bottom) + 14px);
+  padding: 8px 10px 14px;
 }
 .tab-view { display: none; }
 .tab-view.active { display: block; animation: fadeIn 0.18s ease; }
@@ -189,9 +193,15 @@ html, body {
 .stage-wrap {
   position: relative;
   width: 100%;
-  height: 345px;
+  height: 295px;
   background: radial-gradient(ellipse at 50% 42%, #13223D 0%, #070E1C 72%, #040812 100%);
   touch-action: none;
+}
+@media (max-height: 760px) {
+  .stage-wrap { height: 245px; }
+}
+@media (max-height: 640px) {
+  .stage-wrap { height: 215px; }
 }
 .stage-wrap canvas {
   width: 100%; height: 100%; display: block;
@@ -264,15 +274,16 @@ html, body {
 .ctrl-row:last-child { margin-bottom: 0; }
 
 .btn {
-  flex: 1; min-width: 82px;
-  padding: 10px 10px;
-  border-radius: 11px;
+  flex: 1; min-width: 72px;
+  padding: 8px 7px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 12.5px; font-weight: 700;
+  font-size: 12px; font-weight: 700;
+  line-height: 1.25;
   cursor: pointer; font-family: inherit;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   transition: transform 0.1s, background 0.15s;
 }
 .btn:active { transform: scale(0.95); }
@@ -400,12 +411,12 @@ html, body {
   border-radius: 4px; padding: 0 3px; margin-right: 1px;
 }
 
-/* Bottom Navigation (ONLY 2 Clean Tabs!) */
+/* Bottom Navigation (flex child so it NEVER covers buttons & NEVER clips off iOS Safari!) */
 .bottom-nav {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  height: calc(var(--nav-h) + var(--safe-bottom));
+  flex-shrink: 0;
+  height: calc(52px + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  background: rgba(15, 23, 42, 0.96);
+  background: rgba(15, 23, 42, 0.98);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   display: grid; grid-template-columns: 1fr 1fr;
@@ -3314,13 +3325,15 @@ function resizeCanvas() {
   labCanvas = document.getElementById('labCanvas');
   if (!labCanvas) return;
   const r = labCanvas.parentElement.getBoundingClientRect();
-  if (!r.width) return;
+  if (!r.width || !r.height) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  labW = r.width; labH = r.height;
-  labCanvas.width = Math.round(labW * dpr);
-  labCanvas.height = Math.round(labH * dpr);
+  const scale = r.height / 345;
+  labH = 345;
+  labW = r.width / scale;
+  labCanvas.width = Math.round(r.width * dpr);
+  labCanvas.height = Math.round(r.height * dpr);
   labCtx = labCanvas.getContext('2d');
-  labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  labCtx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 }
 
 const LAB_DRAWERS = [
@@ -3341,7 +3354,20 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', resizeCanvas);
+function syncMobileViewport() {
+  const shell = document.querySelector('.app-shell');
+  if (!shell) return;
+  if (window.innerWidth < 520) {
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (vh) shell.style.height = Math.round(vh) + 'px';
+  } else {
+    shell.style.height = '';
+  }
+  resizeCanvas();
+}
+
+window.addEventListener('resize', syncMobileViewport);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', syncMobileViewport);
 
 /* Direct Canvas Tap Shortcut for Tactile Labs (Mortar Grind, Dust Puff, Bottle Shake) */
 document.getElementById('stageWrap').addEventListener('pointerdown', () => {
@@ -3352,6 +3378,7 @@ document.getElementById('stageWrap').addEventListener('pointerdown', () => {
 
 /* Boot */
 (function boot() {
+  syncMobileViewport();
   renderUnitBar();
   renderLabChips();
   renderEqUnitBars();
